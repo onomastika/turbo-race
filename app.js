@@ -15,6 +15,7 @@ let selectedLength = 18;
 let race = null;
 let soundEnabled = true;
 let audioContext;
+const laneRoads = [$('.lane-one .lane-road'), $('.lane-two .lane-road')];
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, screen]) => screen.classList.toggle('hidden', key !== name));
@@ -47,10 +48,7 @@ function updateTrack() {
     shields[team].classList.toggle('hidden', race.shields[team] === 0);
     const percent = Math.min(100, race.positions[team] / race.length * 100);
     progress[team].style.width = `${percent}%`;
-    cars[team].style.left = `min(calc(${percent}% - 1px), calc(100% - 54px))`;
-    cars[team].classList.remove('boost');
-    void cars[team].offsetWidth;
-    if (race.positions[team] > 0) cars[team].classList.add('boost');
+    cars[team].style.left = `min(calc(${percent}% - 1px), calc(100% - var(--car-width)))`;
   });
   const round = Math.floor(race.currentQuestion / 2) + 1;
   $('#round-label').textContent = `ROUND ${Math.min(round, race.rounds)} OF ${race.rounds}`;
@@ -154,8 +152,32 @@ function actionMessage(result) {
   return `${team} sent an oil slick. ${race.names[result.opponent]} slide back 2 spaces.`;
 }
 
+function animateAction(result) {
+  const runner = (team, className) => {
+    const car = cars[team];
+    const road = laneRoads[team];
+    car.classList.remove(className);
+    road.classList.remove('race-running');
+    void car.offsetWidth;
+    car.classList.add(className);
+    road.classList.add('race-running');
+    window.setTimeout(() => {
+      car.classList.remove(className);
+      road.classList.remove('race-running');
+    }, 1500);
+  };
+  if (['accelerate', 'nitro', 'redline'].includes(result.action)) {
+    runner(result.team, `action-${result.action}${result.roll ? `-${result.roll}` : ''}`);
+  }
+  if (result.action === 'oil' && !result.blocked) runner(result.opponent, 'action-slip');
+  if (result.action === 'oil' && result.blocked) shields[result.opponent].classList.add('shield-flash');
+  if (result.action === 'shield') shields[result.team].classList.add('shield-flash');
+  window.setTimeout(() => shields.forEach((badge) => badge.classList.remove('shield-flash')), 900);
+}
+
 function chooseAction(actionId) {
   const result = takeAction(race, actionId);
+  animateAction(result);
   $('#action-feedback').textContent = actionMessage(result);
   $('#action-feedback').className = `action-feedback${actionId === 'redline' ? ' action-feedback-risk' : ''}`;
   [...$('#action-grid').children].forEach((button) => { button.disabled = true; });
