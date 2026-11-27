@@ -149,7 +149,7 @@ function actionMessage(result) {
   if (result.action === 'nitro') return `${team} hit the nitro: +5 spaces!`;
   if (result.action === 'redline') return result.roll === 'jackpot' ? `${team} beat the odds: +7 spaces!` : `${team} spin out: −3 spaces.`;
   if (result.action === 'shield') return `${team} are shielded from the next oil slick.`;
-  if (result.blocked) return `${team}'s oil slick hit the shield. No damage!`;
+  if (result.blocked) return `The shield blocks ${team}'s oil slick. No damage!`;
   return `${team} sent an oil slick. ${race.names[result.opponent]} slide back 2 spaces.`;
 }
 

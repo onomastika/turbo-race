@@ -9,7 +9,7 @@ export const PACKS = {
     { prompt: 'Which animal is very tall?', answers: ['A giraffe', 'A mouse', 'A frog', 'A cat'], correct: 0 },
     { prompt: 'What does a rabbit like to eat?', answers: ['Carrots', 'Cake', 'Cheese', 'Bread'], correct: 0 },
     { prompt: 'Which animal has a long trunk?', answers: ['A tiger', 'An elephant', 'A monkey', 'A bear'], correct: 1 },
-    { prompt: 'Which animal has feathers and can fly?', answers: ['A bird', 'A fish', 'A horse', 'A duck'], correct: 0 },
+    { prompt: 'Which bird lives on a farm and says “cluck”?', answers: ['A chicken', 'A duck', 'A cow', 'A sheep'], correct: 0 },
   ],
   food: [
     { prompt: 'Which fruit grows on a tree and can be red or green?', answers: ['An orange', 'An apple', 'A grape', 'A pear'], correct: 1 },
