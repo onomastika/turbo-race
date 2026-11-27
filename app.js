@@ -184,6 +184,7 @@ function chooseAction(actionId) {
   if (result.action === 'redline') playTone(result.roll === 'jackpot' ? 'win' : 'wrong');
   else playTone('action');
   updateTrack();
+  $('#active-energy').textContent = race.energy[result.team];
   if (race.winner !== null || race.currentQuestion >= race.questions.length) {
     window.setTimeout(finishRace, 900);
   } else {
