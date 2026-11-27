@@ -7,12 +7,21 @@ const startAnswer = (race, correct = true) => answerQuestion(race, correct ? rac
 
 test('all built-in packs contain valid, playable questions', () => {
   for (const pack of Object.values(PACKS)) {
-    assert.equal(pack.length, 10);
+    assert.ok(pack.length >= 10);
     for (const question of pack) {
       assert.equal(question.answers.length, 4);
       assert.ok(Number.isInteger(question.correct) && question.correct >= 0 && question.correct < question.answers.length);
       assert.ok(question.prompt.length > 0);
     }
+  }
+});
+
+test('Flyers Grammar is an original fill-the-gap question pack', () => {
+  assert.equal(PACKS.flyers.length, 20);
+  for (const question of PACKS.flyers) {
+    assert.match(question.prompt, /_____/);
+    assert.equal(question.mode, 'fill-the-gap');
+    assert.notEqual(question.answers[question.correct], undefined);
   }
 });
 

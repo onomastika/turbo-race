@@ -67,6 +67,7 @@ function renderQuestion() {
   $('.turn-dot').style.background = team === 0 ? 'var(--blue)' : 'var(--coral)';
   $('#question-count').textContent = `QUESTION ${race.currentQuestion + 1}`;
   $('#question-prompt').textContent = question.prompt;
+  $('#question-instruction').textContent = question.mode === 'fill-the-gap' ? 'Choose the missing word to complete the question' : 'Choose the correct answer';
   $('#answer-feedback').textContent = '';
   $('#answer-feedback').className = 'answer-feedback';
   $('#answer-grid').classList.remove('hidden');
@@ -204,6 +205,18 @@ $('.length-buttons').addEventListener('click', (event) => {
 });
 $('#start-button').addEventListener('click', startRace);
 $('#quit-button').addEventListener('click', () => showScreen('setup'));
+$('#projector-button').addEventListener('click', async () => {
+  document.body.classList.add('projector-mode');
+  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); }
+  catch { /* Larger, high-contrast layout still works if fullscreen is unavailable. */ }
+  $('#projector-button').textContent = '⛶ Projector mode on';
+});
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement) {
+    document.body.classList.remove('projector-mode');
+    $('#projector-button').textContent = '⛶ Projector mode';
+  }
+});
 $('#play-again-button').addEventListener('click', startRace);
 $('#new-teams-button').addEventListener('click', () => showScreen('setup'));
 $('#sound-toggle').addEventListener('click', (event) => {

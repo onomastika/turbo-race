@@ -1,4 +1,26 @@
 export const PACKS = {
+  flyers: [
+    { prompt: 'What _____ you do after school?', answers: ['do', 'does', 'are', 'is'], correct: 0 },
+    { prompt: 'Where _____ your cousin live?', answers: ['do', 'does', 'is', 'are'], correct: 1 },
+    { prompt: 'How old _____ your brother?', answers: ['are', 'do', 'is', 'does'], correct: 2 },
+    { prompt: 'What _____ the children doing?', answers: ['is', 'do', 'are', 'does'], correct: 2 },
+    { prompt: 'What time _____ the English lesson start?', answers: ['do', 'does', 'is', 'are'], correct: 1 },
+    { prompt: 'Who _____ got a red bike?', answers: ['have', 'does', 'has', 'is'], correct: 2 },
+    { prompt: 'Where _____ your friends play football?', answers: ['does', 'are', 'do', 'is'], correct: 2 },
+    { prompt: 'What _____ the girl’s name?', answers: ['are', 'is', 'do', 'does'], correct: 1 },
+    { prompt: 'How many pets _____ Ben got?', answers: ['have', 'has', 'is', 'does'], correct: 1 },
+    { prompt: 'Which sport _____ you like best?', answers: ['does', 'are', 'do', 'is'], correct: 2 },
+    { prompt: 'Who _____ your sister sit next to in class?', answers: ['do', 'does', 'is', 'has'], correct: 1 },
+    { prompt: 'What _____ your parents doing now?', answers: ['is', 'do', 'does', 'are'], correct: 3 },
+    { prompt: 'Where does Tom keep _____ lunch box?', answers: ['his', 'he', 'him', 'they'], correct: 0 },
+    { prompt: 'How _____ Mia visit her grandma?', answers: ['much', 'many', 'often', 'old'], correct: 2 },
+    { prompt: 'What _____ you wearing today?', answers: ['do', 'are', 'is', 'does'], correct: 1 },
+    { prompt: 'Which book _____ Oliver want to read?', answers: ['do', 'is', 'does', 'are'], correct: 2 },
+    { prompt: 'Where _____ the children going after lunch?', answers: ['are', 'do', 'does', 'is'], correct: 0 },
+    { prompt: 'What _____ your favourite school subject?', answers: ['are', 'do', 'is', 'does'], correct: 2 },
+    { prompt: 'How many cousins _____ you got?', answers: ['has', 'are', 'have', 'does'], correct: 2 },
+    { prompt: 'What does your best friend do _____ Saturdays?', answers: ['at', 'on', 'in', 'to'], correct: 1 },
+  ],
   animals: [
     { prompt: 'Which pet says “meow”?', answers: ['A dog', 'A cat', 'A duck', 'A fish'], correct: 1 },
     { prompt: 'Which animal says “moo”?', answers: ['A cow', 'A horse', 'A sheep', 'A frog'], correct: 0 },
@@ -78,6 +100,8 @@ export const ACTIONS = [
   { id: 'oil', name: 'Oil slick', icon: '🛢️', cost: 2, detail: 'Send the other car back 2.' },
   { id: 'shield', name: 'Shield', icon: '🛡️', cost: 1, detail: 'Block the next oil slick.' },
 ];
+
+PACKS.flyers.forEach((question) => { question.mode = 'fill-the-gap'; });
 
 const ENERGY_CAP = 6;
 
