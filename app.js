@@ -206,6 +206,12 @@ $('.length-buttons').addEventListener('click', (event) => {
 $('#start-button').addEventListener('click', startRace);
 $('#quit-button').addEventListener('click', () => showScreen('setup'));
 $('#projector-button').addEventListener('click', async () => {
+  if (document.body.classList.contains('projector-mode')) {
+    document.body.classList.remove('projector-mode');
+    if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen().catch(() => {});
+    $('#projector-button').textContent = '⛶ Projector mode';
+    return;
+  }
   document.body.classList.add('projector-mode');
   try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); }
   catch { /* Larger, high-contrast layout still works if fullscreen is unavailable. */ }
