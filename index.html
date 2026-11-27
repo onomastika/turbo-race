@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f4e9" />
+    <meta name="description" content="A quick classroom vocabulary race. Answer in English, earn turbo boosts, and take your team to the finish!" />
+    <title>Turbo Race — English, full speed!</title>
+    <link rel="icon" href="assets/flag.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="Turbo Race home">
+          <img src="assets/flag.svg" alt="" width="42" height="42" />
+          <span>TURBO<span class="brand-race">RACE</span></span>
+        </a>
+        <div class="topbar-right">
+          <span class="classroom-tag"><span class="live-dot"></span> CLASSROOM ARCADE</span>
+          <button class="icon-button sound-toggle" id="sound-toggle" type="button" aria-pressed="true" aria-label="Mute sound" title="Toggle sound">
+            <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+            <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="main">
+        <section class="screen setup-screen" id="setup-screen" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="sparkle">✦</span> READY, SET, ENGLISH!</div>
+            <h1 id="hero-title">English is<br /><span>in the fast lane.</span></h1>
+            <p class="hero-text">Think fast, pick the right word, and send your team flying to the finish line.</p>
+            <div class="hero-facts">
+              <span><b class="fact-icon fact-yellow">↗</b> Quick rounds</span>
+              <span><b class="fact-icon fact-blue">✦</b> Team play</span>
+              <span><b class="fact-icon fact-pink">♥</b> Zero prep</span>
+            </div>
+          </div>
+
+          <div class="setup-card">
+            <div class="card-heading">
+              <div><span class="step-label">START YOUR ENGINE</span><h2>Set up the race</h2></div>
+              <div class="mini-trophy" aria-hidden="true">🏆</div>
+            </div>
+            <label class="field-label" for="topic-select">PICK A WORD PACK</label>
+            <div class="select-wrap">
+              <select id="topic-select" aria-label="Pick a word pack">
+                <option value="animals">🐾  Animal friends</option>
+                <option value="food">🍓  Yummy food</option>
+                <option value="school">✏️  At school</option>
+                <option value="colors">🎨  Colors & things</option>
+              </select>
+              <span aria-hidden="true">⌄</span>
+            </div>
+            <div class="team-fields">
+              <div>
+                <label class="field-label" for="team-one">TEAM 1</label>
+                <div class="team-input team-one-input"><span class="team-emoji">🔵</span><input id="team-one" maxlength="16" value="Blue Rockets" autocomplete="off" /></div>
+              </div>
+              <div>
+                <label class="field-label" for="team-two">TEAM 2</label>
+                <div class="team-input team-two-input"><span class="team-emoji">🟠</span><input id="team-two" maxlength="16" value="Orange Comets" autocomplete="off" /></div>
+              </div>
+            </div>
+            <div class="race-length-row"><span class="field-label">RACE LENGTH</span><div class="length-buttons" role="group" aria-label="Race length"><button type="button" class="length-button" data-length="4">SHORT</button><button type="button" class="length-button selected" data-length="6">JUST RIGHT</button><button type="button" class="length-button" data-length="8">GRAND PRIX</button></div></div>
+            <button class="primary-button start-button" id="start-button" type="button"><span>START THE RACE</span><span class="button-arrow" aria-hidden="true">→</span></button>
+            <p class="card-note">No sign-up. No setup. Just play! <span aria-hidden="true">⚡</span></p>
+          </div>
+          <div class="track-art" aria-hidden="true">
+            <div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>
+            <div class="hill hill-back"></div><div class="hill hill-front"></div>
+            <div class="road"><span class="road-dashes"></span></div>
+            <img class="hero-car car-one" src="assets/car-blue.svg" alt="" />
+            <img class="hero-car car-two" src="assets/car-coral.svg" alt="" />
+            <span class="track-flag">🏁</span>
+          </div>
+        </section>
+
+        <section class="screen race-screen hidden" id="race-screen" aria-labelledby="race-title">
+          <div class="race-header">
+            <div><div class="eyebrow"><span class="sparkle">✦</span> THE GRAND CLASSROOM PRIX</div><h1 id="race-title">Ready to race?</h1></div>
+            <button class="text-button" id="quit-button" type="button">← Back to setup</button>
+          </div>
+          <div class="race-track-card" aria-label="Race progress">
+            <div class="finish-banner"><img src="assets/flag.svg" alt="Finish line" width="38" height="38" /><span>FINISH</span></div>
+            <div class="track-lane lane-one"><div class="lane-label"><span class="lane-dot blue-dot"></span><span id="lane-name-one">Blue Rockets</span></div><div class="lane-road"><div class="progress-fill blue-fill" id="progress-one"></div><img class="race-car" id="car-one" src="assets/car-blue.svg" alt="Blue team car" /></div><div class="lane-score"><strong id="distance-one">0</strong><small>m</small></div></div>
+            <div class="track-lane lane-two"><div class="lane-label"><span class="lane-dot coral-dot"></span><span id="lane-name-two">Orange Comets</span></div><div class="lane-road"><div class="progress-fill coral-fill" id="progress-two"></div><img class="race-car" id="car-two" src="assets/car-coral.svg" alt="Orange team car" /></div><div class="lane-score"><strong id="distance-two">0</strong><small>m</small></div></div>
+            <div class="track-meta"><span id="round-label">ROUND 1 OF 6</span><span class="track-tip"><span aria-hidden="true">⚡</span> Correct answer = turbo boost!</span></div>
+          </div>
+          <div class="play-area">
+            <div class="question-card" id="question-card">
+              <div class="question-topline"><span class="turn-indicator"><span class="turn-dot"></span><span id="turn-name">BLUE ROCKETS' TURN</span></span><span class="question-count" id="question-count">QUESTION 1</span></div>
+              <div class="question-prompt-wrap"><div class="question-bubble" aria-hidden="true">?</div><div><span class="question-instruction">Choose the correct answer</span><h2 class="question-prompt" id="question-prompt">How do you say “gato” in English?</h2></div></div>
+              <div class="answer-grid" id="answer-grid" role="group" aria-label="Answer choices"></div>
+              <div class="answer-feedback" id="answer-feedback" aria-live="polite"></div>
+            </div>
+            <aside class="race-side-card">
+              <div class="side-icon">🏁</div><h3>How to play</h3>
+              <ol><li><span>1</span> Say the answer with your team.</li><li><span>2</span> Tap the word you chose.</li><li><span>3</span> A correct answer gives your car a turbo boost!</li></ol>
+              <div class="streak-panel"><span class="streak-fire">✦</span><div><strong id="streak-value">0</strong><small>TEAM STREAK</small></div><span class="streak-caption">3 in a row<br />= SUPER BOOST</span></div>
+            </aside>
+          </div>
+          <p class="teacher-tip"><span>TEACHER TIP</span> Have the whole team say the word out loud before choosing. English sounds even better at full speed!</p>
+        </section>
+
+        <section class="screen result-screen hidden" id="result-screen" aria-labelledby="result-title">
+          <div class="result-confetti" aria-hidden="true"><span>✦</span><span>✹</span><span>✦</span><span>✷</span><span>✦</span></div>
+          <div class="result-badge">🏆</div><div class="eyebrow"><span class="sparkle">✦</span> CHECKERED FLAG!</div>
+          <h1 id="result-title">What a race!</h1><p class="result-subtitle" id="result-subtitle">The Blue Rockets take the trophy!</p>
+          <div class="podium" id="podium"></div>
+          <div class="result-actions"><button class="primary-button" id="play-again-button" type="button"><span>RACE AGAIN</span><span class="button-arrow">↻</span></button><button class="secondary-button" id="new-teams-button" type="button">CHANGE TEAMS</button></div>
+        </section>
+      </main>
+      <footer class="footer"><span>MADE FOR BIG WORDS & FAST CARS <span class="footer-heart">♥</span></span><span>TURBO RACE <span class="footer-dot">·</span> ENGLISH CLASSROOM GAME</span></footer>
+    </div>
+  </body>
+</html>
