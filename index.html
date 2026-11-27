@@ -67,7 +67,7 @@
                 <div class="team-input team-two-input"><span class="team-emoji">🟠</span><input id="team-two" maxlength="16" value="Orange Comets" autocomplete="off" /></div>
               </div>
             </div>
-            <div class="race-length-row"><span class="field-label">RACE LENGTH</span><div class="length-buttons" role="group" aria-label="Race length"><button type="button" class="length-button" data-length="4">SHORT</button><button type="button" class="length-button selected" data-length="6">JUST RIGHT</button><button type="button" class="length-button" data-length="8">GRAND PRIX</button></div></div>
+            <div class="race-length-row"><span class="field-label">RACE LENGTH</span><div class="length-buttons" role="group" aria-label="Race length"><button type="button" class="length-button" data-length="12">SHORT</button><button type="button" class="length-button selected" data-length="18">JUST RIGHT</button><button type="button" class="length-button" data-length="24">GRAND PRIX</button></div></div>
             <button class="primary-button start-button" id="start-button" type="button"><span>START THE RACE</span><span class="button-arrow" aria-hidden="true">→</span></button>
             <p class="card-note">No sign-up. No setup. Just play! <span aria-hidden="true">⚡</span></p>
           </div>
@@ -88,24 +88,29 @@
           </div>
           <div class="race-track-card" aria-label="Race progress">
             <div class="finish-banner"><img src="assets/flag.svg" alt="Finish line" width="38" height="38" /><span>FINISH</span></div>
-            <div class="track-lane lane-one"><div class="lane-label"><span class="lane-dot blue-dot"></span><span id="lane-name-one">Blue Rockets</span></div><div class="lane-road"><div class="progress-fill blue-fill" id="progress-one"></div><img class="race-car" id="car-one" src="assets/car-blue.svg" alt="Blue team car" /></div><div class="lane-score"><strong id="distance-one">0</strong><small>m</small></div></div>
-            <div class="track-lane lane-two"><div class="lane-label"><span class="lane-dot coral-dot"></span><span id="lane-name-two">Orange Comets</span></div><div class="lane-road"><div class="progress-fill coral-fill" id="progress-two"></div><img class="race-car" id="car-two" src="assets/car-coral.svg" alt="Orange team car" /></div><div class="lane-score"><strong id="distance-two">0</strong><small>m</small></div></div>
-            <div class="track-meta"><span id="round-label">ROUND 1 OF 6</span><span class="track-tip"><span aria-hidden="true">⚡</span> Correct answer = turbo boost!</span></div>
+            <div class="track-lane lane-one"><div class="lane-label"><span class="lane-dot blue-dot"></span><span id="lane-name-one">Blue Rockets</span><span class="shield-badge hidden" id="shield-one" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill blue-fill" id="progress-one"></div><img class="race-car" id="car-one" src="assets/car-blue.svg" alt="Blue team car" /></div><div class="lane-score"><div class="position-readout"><strong id="distance-one">0</strong><small>/ <span id="goal-one">18</span></small></div><span class="energy-readout" title="Action energy">⚡ <b id="energy-one">0</b></span></div></div>
+            <div class="track-lane lane-two"><div class="lane-label"><span class="lane-dot coral-dot"></span><span id="lane-name-two">Orange Comets</span><span class="shield-badge hidden" id="shield-two" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill coral-fill" id="progress-two"></div><img class="race-car" id="car-two" src="assets/car-coral.svg" alt="Orange team car" /></div><div class="lane-score"><div class="position-readout"><strong id="distance-two">0</strong><small>/ <span id="goal-two">18</span></small></div><span class="energy-readout" title="Action energy">⚡ <b id="energy-two">0</b></span></div></div>
+            <div class="track-meta"><span id="round-label">ROUND 1 OF 9</span><span class="track-tip"><span aria-hidden="true">⚡</span> Answers unlock moves. Actions move the cars!</span></div>
           </div>
           <div class="play-area">
             <div class="question-card" id="question-card">
               <div class="question-topline"><span class="turn-indicator"><span class="turn-dot"></span><span id="turn-name">BLUE ROCKETS' TURN</span></span><span class="question-count" id="question-count">QUESTION 1</span></div>
-              <div class="question-prompt-wrap"><div class="question-bubble" aria-hidden="true">?</div><div><span class="question-instruction">Choose the correct answer</span><h2 class="question-prompt" id="question-prompt">How do you say “gato” in English?</h2></div></div>
+              <div class="question-prompt-wrap"><div class="question-bubble" aria-hidden="true">?</div><div><span class="question-instruction">Choose the correct answer</span><h2 class="question-prompt" id="question-prompt">Which pet says “meow”?</h2></div></div>
               <div class="answer-grid" id="answer-grid" role="group" aria-label="Answer choices"></div>
               <div class="answer-feedback" id="answer-feedback" aria-live="polite"></div>
+              <div class="action-panel hidden" id="action-panel">
+                <div class="action-panel-heading"><div><span class="question-instruction">YOUR ANSWER UNLOCKED A MOVE</span><h3>Choose your action</h3></div><span class="energy-total">⚡ <b id="active-energy">0</b></span></div>
+                <div class="action-grid" id="action-grid" role="group" aria-label="Choose a race action"></div>
+                <div class="action-feedback" id="action-feedback" aria-live="polite"></div>
+              </div>
             </div>
             <aside class="race-side-card">
               <div class="side-icon">🏁</div><h3>How to play</h3>
-              <ol><li><span>1</span> Say the answer with your team.</li><li><span>2</span> Tap the word you chose.</li><li><span>3</span> A correct answer gives your car a turbo boost!</li></ol>
-              <div class="streak-panel"><span class="streak-fire">✦</span><div><strong id="streak-value">0</strong><small>TEAM STREAK</small></div><span class="streak-caption">3 in a row<br />= SUPER BOOST</span></div>
+              <ol><li><span>1</span> Say the answer with your team.</li><li><span>2</span> Every answer gives action energy.</li><li><span>3</span> Choose a move: boost, attack, shield, or take a risk.</li></ol>
+              <div class="streak-panel"><span class="streak-fire">✦</span><div><strong id="streak-value">0</strong><small>TEAM STREAK</small></div><span class="streak-caption">3 correct<br />= +1 energy</span></div>
             </aside>
           </div>
-          <p class="teacher-tip"><span>TEACHER TIP</span> Have the whole team say the word out loud before choosing. English sounds even better at full speed!</p>
+          <p class="teacher-tip"><span>TEACHER TIP</span> Answers earn energy, not distance. Bank it for a big move—or risk it on Redline!</p>
         </section>
 
         <section class="screen result-screen hidden" id="result-screen" aria-labelledby="result-title">

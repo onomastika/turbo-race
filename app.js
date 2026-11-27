@@ -1,14 +1,17 @@
-import { PACKS, createRace, answerQuestion, advanceQuestion } from './game.js';
+import { PACKS, createRace, answerQuestion, availableActions, takeAction } from './game.js';
 
 const $ = (selector) => document.querySelector(selector);
 const screens = { setup: $('#setup-screen'), race: $('#race-screen'), result: $('#result-screen') };
 const topicSelect = $('#topic-select');
 const teamInputs = [$('#team-one'), $('#team-two')];
 const laneNames = [$('#lane-name-one'), $('#lane-name-two')];
-const scores = [$('#distance-one'), $('#distance-two')];
+const positions = [$('#distance-one'), $('#distance-two')];
+const goals = [$('#goal-one'), $('#goal-two')];
+const energies = [$('#energy-one'), $('#energy-two')];
+const shields = [$('#shield-one'), $('#shield-two')];
 const progress = [$('#progress-one'), $('#progress-two')];
 const cars = [$('#car-one'), $('#car-two')];
-let selectedLength = 6;
+let selectedLength = 18;
 let race = null;
 let soundEnabled = true;
 let audioContext;
@@ -26,8 +29,8 @@ function playTone(type) {
     const gain = audioContext.createGain();
     oscillator.type = 'sine';
     const now = audioContext.currentTime;
-    oscillator.frequency.setValueAtTime(type === 'correct' ? 660 : type === 'wrong' ? 190 : 440, now);
-    if (type === 'correct') oscillator.frequency.exponentialRampToValueAtTime(990, now + 0.14);
+    oscillator.frequency.setValueAtTime(type === 'correct' ? 660 : type === 'wrong' ? 190 : type === 'win' ? 880 : 440, now);
+    if (type === 'correct' || type === 'win') oscillator.frequency.exponentialRampToValueAtTime(type === 'win' ? 1320 : 990, now + 0.14);
     gain.gain.setValueAtTime(0.055, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
     oscillator.connect(gain); gain.connect(audioContext.destination);
@@ -38,16 +41,22 @@ function playTone(type) {
 function updateTrack() {
   race.names.forEach((name, team) => {
     laneNames[team].textContent = name;
-    scores[team].textContent = race.scores[team];
-    progress[team].style.width = `${Math.min(100, race.scores[team] / (race.length * 100) * 100)}%`;
-    cars[team].style.left = `min(calc(${Math.min(100, race.scores[team] / (race.length * 100) * 100)}% - 1px), calc(100% - 54px))`;
+    positions[team].textContent = race.positions[team];
+    goals[team].textContent = race.length;
+    energies[team].textContent = race.energy[team];
+    shields[team].classList.toggle('hidden', race.shields[team] === 0);
+    const percent = Math.min(100, race.positions[team] / race.length * 100);
+    progress[team].style.width = `${percent}%`;
+    cars[team].style.left = `min(calc(${percent}% - 1px), calc(100% - 54px))`;
     cars[team].classList.remove('boost');
     void cars[team].offsetWidth;
-    if (race.scores[team] > 0) cars[team].classList.add('boost');
+    if (race.positions[team] > 0) cars[team].classList.add('boost');
   });
   const round = Math.floor(race.currentQuestion / 2) + 1;
-  $('#round-label').textContent = `ROUND ${Math.min(round, race.length)} OF ${race.length}`;
-  $('#streak-value').textContent = race.streaks[race.currentQuestion % 2];
+  $('#round-label').textContent = `ROUND ${Math.min(round, race.rounds)} OF ${race.rounds}`;
+  const activeTeam = race.currentQuestion % 2;
+  $('#streak-value').textContent = race.streaks[activeTeam];
+  $('#active-energy').textContent = race.energy[activeTeam];
 }
 
 function renderQuestion() {
@@ -60,6 +69,9 @@ function renderQuestion() {
   $('#question-prompt').textContent = question.prompt;
   $('#answer-feedback').textContent = '';
   $('#answer-feedback').className = 'answer-feedback';
+  $('#answer-grid').classList.remove('hidden');
+  $('#action-panel').classList.add('hidden');
+  $('#action-feedback').textContent = '';
   const grid = $('#answer-grid');
   grid.replaceChildren();
   question.answers.forEach((answer, index) => {
@@ -83,38 +95,97 @@ function chooseAnswer(index, selectedButton) {
   const feedback = $('#answer-feedback');
   feedback.classList.toggle('wrong', !result.correct);
   if (result.correct) {
-    feedback.textContent = result.streak % 3 === 0 ? `SUPER BOOST! +${result.points} metres! Three in a row!` : `TURBO BOOST! +${result.points} metres! Great answer!`;
+    const streakBonus = result.energyAward === 3 ? ' +1 streak energy!' : '';
+    feedback.textContent = `Correct! +${result.energyAward} energy.${streakBonus} Choose your move.`;
     playTone('correct');
   } else {
-    feedback.textContent = `Not quite! The answer is “${result.correctAnswer}”. Next team, get ready!`;
+    feedback.textContent = `The answer is “${result.correctAnswer}”. +1 energy anyway—choose a move.`;
     $('.question-card').classList.remove('shake'); void $('.question-card').offsetWidth; $('.question-card').classList.add('shake');
     playTone('wrong');
   }
   updateTrack();
-  if (race.winner !== null) {
-    window.setTimeout(finishRace, 1100);
+  window.setTimeout(renderActions, 500);
+}
+
+function renderActions() {
+  const actionPanel = $('#action-panel');
+  actionPanel.classList.remove('hidden');
+  $('#answer-grid').classList.add('hidden');
+  const grid = $('#action-grid');
+  grid.replaceChildren();
+  availableActions(race).forEach((action) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `action-button${action.affordable ? '' : ' action-unavailable'}${action.risky ? ' action-risky' : ''}`;
+    button.disabled = !action.affordable;
+    button.setAttribute('aria-label', `${action.name}, costs ${action.cost} energy. ${action.detail}${action.risky ? ' Risky action.' : ''}`);
+    const heading = document.createElement('span'); heading.className = 'action-heading';
+    const icon = document.createElement('span'); icon.className = 'action-icon'; icon.textContent = action.icon;
+    const name = document.createElement('strong'); name.textContent = action.name;
+    const cost = document.createElement('span'); cost.className = 'action-cost'; cost.textContent = `⚡ ${action.cost}`;
+    heading.append(icon, name, cost);
+    const detail = document.createElement('span'); detail.className = 'action-detail'; detail.textContent = action.detail;
+    button.append(heading, detail);
+    if (action.risky) {
+      const risky = document.createElement('span'); risky.className = 'risk-label'; risky.textContent = 'HIGH RISK';
+      button.append(risky);
+    }
+    if (action.id === 'oil') {
+      const target = document.createElement('span'); target.className = 'action-target'; target.textContent = `Target: ${race.names[1 - (race.currentQuestion % 2)]}`;
+      button.append(target);
+    }
+    if (action.id === 'shield' && race.shields[race.currentQuestion % 2] > 0) {
+      const ready = document.createElement('span'); ready.className = 'action-target'; ready.textContent = 'Already protected';
+      button.append(ready);
+    }
+    button.addEventListener('click', () => chooseAction(action.id));
+    grid.append(button);
+  });
+}
+
+function actionMessage(result) {
+  const team = race.names[result.team];
+  if (result.action === 'accelerate') return `${team} accelerate: +2 spaces.`;
+  if (result.action === 'nitro') return `${team} hit the nitro: +5 spaces!`;
+  if (result.action === 'redline') return result.roll === 'jackpot' ? `${team} beat the odds: +7 spaces!` : `${team} spin out: −3 spaces.`;
+  if (result.action === 'shield') return `${team} are shielded from the next oil slick.`;
+  if (result.blocked) return `${team}'s oil slick hit the shield. No damage!`;
+  return `${team} sent an oil slick. ${race.names[result.opponent]} slide back 2 spaces.`;
+}
+
+function chooseAction(actionId) {
+  const result = takeAction(race, actionId);
+  $('#action-feedback').textContent = actionMessage(result);
+  $('#action-feedback').className = `action-feedback${actionId === 'redline' ? ' action-feedback-risk' : ''}`;
+  [...$('#action-grid').children].forEach((button) => { button.disabled = true; });
+  if (result.action === 'redline') playTone(result.roll === 'jackpot' ? 'win' : 'wrong');
+  else playTone('action');
+  updateTrack();
+  if (race.winner !== null || race.currentQuestion >= race.questions.length) {
+    window.setTimeout(finishRace, 900);
   } else {
-    window.setTimeout(() => { advanceQuestion(race); renderQuestion(); }, 1700);
+    window.setTimeout(renderQuestion, 1400);
   }
 }
 
 function finishRace() {
   const winner = race.winner;
-  const ranked = race.names.map((name, index) => ({ name, score: race.scores[index], index })).sort((a, b) => b.score - a.score);
-  $('#result-title').textContent = winner === null ? 'Fantastic finish!' : 'What a race!';
-  $('#result-subtitle').textContent = winner === null ? `It's a tie! Both teams raced all the way.` : `${race.names[winner]} take the trophy!`;
+  const ranked = race.names.map((name, index) => ({ name, position: race.positions[index], energy: race.energy[index], index })).sort((a, b) => b.position - a.position);
+  const tied = winner === -1 || winner === null;
+  $('#result-title').textContent = tied ? 'Photo finish!' : 'What a race!';
+  $('#result-subtitle').textContent = tied ? `It's a tie at ${ranked[0].position} spaces!` : `${race.names[winner]} take the trophy!`;
   $('#podium').replaceChildren(...ranked.map((team, rank) => {
     const article = document.createElement('div'); article.className = 'podium-card';
     const car = document.createElement('img'); car.className = 'podium-car'; car.src = team.index === 0 ? 'assets/car-blue.svg' : 'assets/car-coral.svg'; car.alt = '';
     const info = document.createElement('div'); info.className = 'podium-info';
     const title = document.createElement('strong'); title.textContent = team.name;
-    const distance = document.createElement('small'); distance.textContent = `${team.score} metres`;
+    const distance = document.createElement('small'); distance.textContent = `${team.position} spaces · ${team.energy} energy left`;
     info.append(title, distance);
-    const medal = document.createElement('span'); medal.className = 'podium-medal'; medal.textContent = rank === 0 && winner !== null ? '🥇' : rank === 0 ? '🏁' : '🥈';
+    const medal = document.createElement('span'); medal.className = 'podium-medal'; medal.textContent = rank === 0 && !tied ? '🥇' : rank === 0 ? '🏁' : '🥈';
     article.append(car, info, medal); return article;
   }));
   showScreen('result');
-  if (winner !== null) playTone('finish');
+  if (!tied) playTone('win');
 }
 
 function startRace() {
@@ -143,7 +214,7 @@ $('#sound-toggle').addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (screens.race.classList.contains('hidden') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (screens.race.classList.contains('hidden') || event.altKey || event.ctrlKey || event.metaKey || !$('#action-panel').classList.contains('hidden')) return;
   const key = event.key.toLowerCase();
   const index = ['a', 'b', 'c', 'd'].indexOf(key);
   if (index >= 0) $('#answer-grid').children[index]?.click();

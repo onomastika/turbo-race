@@ -7,8 +7,9 @@ A tiny, free, browser-based English vocabulary game for the classroom. Split the
 1. Choose **Animal friends**, **Yummy food**, **At school**, or **Colors & things**.
 2. Set team names and a short (4), just right (6), or Grand Prix (8) race.
 3. Read the question aloud, let the active team discuss, then tap an answer (or press **A–D**).
-4. Correct answers advance the team by 100 metres. Every third correct answer in a row earns a 150 metre super boost.
-5. The first team to the finish wins. A wrong answer shows the right word and passes the turn.
+4. Answers earn energy instead of moving the car: 2 for a correct answer, 1 for a wrong answer. Every third correct answer in a team's streak earns 1 bonus energy.
+5. Choose what to do with your energy: accelerate, use nitro, set a shield, attack the other team with an oil slick, or risk a Redline gamble.
+6. The first team to reach the finish wins. Redline can move you 7 spaces forward or send you 3 spaces back.
 
 The game is a static site with no account, tracking, server, build step, or paid services. Original car illustrations are included as SVGs.
 

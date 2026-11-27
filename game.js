@@ -71,44 +71,105 @@ export function shuffledQuestions(pack, count, random = Math.random) {
   });
 }
 
+export const ACTIONS = [
+  { id: 'accelerate', name: 'Accelerate', icon: '🏎️', cost: 1, detail: 'Move ahead 2 spaces.' },
+  { id: 'nitro', name: 'Nitro', icon: '⚡', cost: 3, detail: 'Blast ahead 5 spaces.' },
+  { id: 'redline', name: 'Redline', icon: '🎲', cost: 2, detail: '50/50: +7 spaces or −3.', risky: true },
+  { id: 'oil', name: 'Oil slick', icon: '🛢️', cost: 2, detail: 'Send the other car back 2.' },
+  { id: 'shield', name: 'Shield', icon: '🛡️', cost: 1, detail: 'Block the next oil slick.' },
+];
+
+const ENERGY_CAP = 6;
+
 export function createRace({ names, length, pack, random = Math.random }) {
-  const rounds = Number(length);
+  const trackLength = Number(length);
   if (!Array.isArray(names) || names.length !== 2 || names.some((name) => !String(name).trim())) throw new Error('Two team names are required.');
-  if (!Number.isInteger(rounds) || rounds < 1 || rounds > 8) throw new Error('Race length must be between 1 and 8 rounds.');
+  if (![12, 18, 24].includes(trackLength)) throw new Error('Choose a race length of 12, 18, or 24 spaces.');
+  const rounds = Math.ceil(trackLength / 2);
   const questions = shuffledQuestions(pack, rounds * 2, random);
   return {
     names: names.map((name) => String(name).trim()),
-    length: rounds,
+    length: trackLength,
+    rounds,
     questions,
-    scores: [0, 0],
+    positions: [0, 0],
+    energy: [0, 0],
+    shields: [0, 0],
     streaks: [0, 0],
     currentQuestion: 0,
     winner: null,
     answered: false,
+    pendingAnswer: null,
   };
 }
 
 export function answerQuestion(race, answerIndex) {
-  if (!race || race.winner !== null || race.answered) throw new Error('This question has already been answered.');
+  if (!race || race.winner !== null || race.answered || race.currentQuestion >= race.questions.length) throw new Error('This question is not ready for an answer.');
   const question = race.questions[race.currentQuestion];
   if (!question || !Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= question.answers.length) throw new Error('Choose a valid answer.');
   const team = race.currentQuestion % 2;
   const correct = answerIndex === question.correct;
+  let energyAward = correct ? 2 : 1;
   race.answered = true;
   if (correct) {
     race.streaks[team] += 1;
-    race.scores[team] += race.streaks[team] % 3 === 0 ? 150 : 100;
-    if (race.scores[team] >= race.length * 100) race.winner = team;
+    if (race.streaks[team] % 3 === 0) energyAward += 1;
   } else {
     race.streaks[team] = 0;
   }
   const streak = race.streaks[team];
-  return { correct, team, streak, points: correct ? (streak % 3 === 0 ? 150 : 100) : 0, winner: race.winner, correctAnswer: question.answers[question.correct] };
+  race.energy[team] = Math.min(ENERGY_CAP, race.energy[team] + energyAward);
+  race.pendingAnswer = { correct, team, streak, energyAward, correctAnswer: question.answers[question.correct] };
+  return { ...race.pendingAnswer, energy: race.energy[team] };
 }
 
-export function advanceQuestion(race) {
-  if (!race || !race.answered || race.winner !== null) return false;
-  race.currentQuestion += 1;
+export function availableActions(race) {
+  if (!race?.answered || !race.pendingAnswer) return [];
+  const team = race.pendingAnswer.team;
+  return ACTIONS.map((action) => ({
+    ...action,
+    affordable: race.energy[team] >= action.cost && (action.id !== 'shield' || race.shields[team] === 0),
+  }));
+}
+
+export function takeAction(race, actionId, random = Math.random) {
+  if (!race?.answered || !race.pendingAnswer || race.winner !== null) throw new Error('Answer a question before choosing an action.');
+  const action = ACTIONS.find((option) => option.id === actionId);
+  if (!action) throw new Error('Choose a valid action.');
+  const team = race.pendingAnswer.team;
+  const opponent = 1 - team;
+  if (race.energy[team] < action.cost) throw new Error('Not enough energy for this action.');
+  if (action.id === 'shield' && race.shields[team] > 0) throw new Error('A shield is already ready.');
+
+  race.energy[team] -= action.cost;
+  let blocked = false;
+  let roll = null;
+  if (action.id === 'accelerate') race.positions[team] = Math.min(race.length, race.positions[team] + 2);
+  if (action.id === 'nitro') race.positions[team] = Math.min(race.length, race.positions[team] + 5);
+  if (action.id === 'redline') {
+    roll = random() < 0.5 ? 'jackpot' : 'spinout';
+    const movement = roll === 'jackpot' ? 7 : -3;
+    race.positions[team] = Math.max(0, Math.min(race.length, race.positions[team] + movement));
+  }
+  if (action.id === 'oil') {
+    if (race.shields[opponent] > 0) {
+      race.shields[opponent] -= 1;
+      blocked = true;
+    } else {
+      race.positions[opponent] = Math.max(0, race.positions[opponent] - 2);
+    }
+  }
+  if (action.id === 'shield') race.shields[team] = 1;
+
+  if (race.positions[team] >= race.length) {
+    race.winner = team;
+  } else {
+    race.currentQuestion += 1;
+    if (race.currentQuestion >= race.questions.length) {
+      race.winner = race.positions[0] === race.positions[1] ? -1 : race.positions[0] > race.positions[1] ? 0 : 1;
+    }
+  }
   race.answered = false;
-  return race.currentQuestion < race.questions.length;
+  race.pendingAnswer = null;
+  return { action: action.id, team, opponent, blocked, roll, winner: race.winner, positions: [...race.positions], energy: [...race.energy] };
 }
