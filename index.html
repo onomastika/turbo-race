@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=race-theatre-final" />
-    <script type="module" src="app.js?v=race-theatre-final"></script>
+    <link rel="stylesheet" href="styles.css?v=two-stage-screen" />
+    <script type="module" src="app.js?v=two-stage-screen"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -85,28 +85,26 @@
         <section class="screen race-screen hidden" id="race-screen" aria-labelledby="race-title">
           <div class="race-header">
             <div><div class="eyebrow"><span class="sparkle">✦</span> THE GRAND CLASSROOM PRIX</div><h1 id="race-title">Ready to race?</h1></div>
-            <div class="race-tools"><button class="text-button projector-button" id="projector-button" type="button">⛶ Projector mode</button><button class="text-button" id="quit-button" type="button">← Back to setup</button></div>
+            <div class="race-tools"><span class="race-stage-turn hidden" id="race-stage-turn"><span class="turn-dot"></span><b id="race-stage-turn-name"></b></span><button class="text-button projector-button" id="projector-button" type="button">⛶ Projector mode</button><button class="text-button" id="quit-button" type="button">← Back to setup</button></div>
           </div>
-          <div class="race-board">
+          <div class="race-board mode-question" id="race-board">
           <div class="race-track-card" aria-label="Race progress">
             <div class="finish-banner"><img src="assets/flag.svg" alt="Finish line" width="38" height="38" /><span>FINISH</span></div>
             <div class="track-lane lane-one"><div class="lane-label"><span class="lane-dot blue-dot"></span><span id="lane-name-one">Blue Rockets</span><span class="shield-badge hidden" id="shield-one" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill blue-fill" id="progress-one"></div><img class="race-car" id="car-one" src="assets/car-blue.svg" alt="Blue team car" /></div><div class="lane-score"><div class="position-readout"><strong id="distance-one">0</strong><small>/ <span id="goal-one">18</span></small></div><span class="energy-readout" title="Action energy">⚡ <b id="energy-one">0</b></span></div></div>
             <div class="track-lane lane-two"><div class="lane-label"><span class="lane-dot coral-dot"></span><span id="lane-name-two">Orange Comets</span><span class="shield-badge hidden" id="shield-two" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill coral-fill" id="progress-two"></div><img class="race-car" id="car-two" src="assets/car-coral.svg" alt="Orange team car" /></div><div class="lane-score"><div class="position-readout"><strong id="distance-two">0</strong><small>/ <span id="goal-two">18</span></small></div><span class="energy-readout" title="Action energy">⚡ <b id="energy-two">0</b></span></div></div>
             <div class="track-meta"><span id="round-label">ROUND 1 OF 9</span><span class="track-tip"><span aria-hidden="true">⚡</span> Answer → earn energy → choose a move</span><span class="streak-inline">✦ Streak <b id="streak-value">0</b> <small>(3 correct = +1 energy)</small></span></div>
           </div>
-          <div class="play-area">
             <div class="question-card" id="question-card">
               <div class="question-topline"><span class="turn-indicator"><span class="turn-dot"></span><span id="turn-name">BLUE ROCKETS' TURN</span></span><span class="question-count" id="question-count">QUESTION 1</span></div>
               <div class="question-prompt-wrap"><div class="question-bubble" aria-hidden="true">?</div><div><span class="question-instruction" id="question-instruction">Choose the correct answer</span><h2 class="question-prompt" id="question-prompt">Which pet says “meow”?</h2></div></div>
               <div class="answer-grid" id="answer-grid" role="group" aria-label="Answer choices"></div>
               <div class="answer-feedback" id="answer-feedback" aria-live="polite"></div>
-              <div class="action-panel hidden" id="action-panel">
-                <div class="action-panel-heading"><div><span class="question-instruction">YOUR ANSWER UNLOCKED A MOVE</span><h3>Choose your action</h3></div><span class="energy-total">⚡ <b id="active-energy">0</b></span></div>
-                <div class="action-grid" id="action-grid" role="group" aria-label="Choose a race action"></div>
-                <div class="action-feedback" id="action-feedback" aria-live="polite"></div>
-              </div>
             </div>
-          </div>
+            <div class="action-panel hidden" id="action-panel">
+              <div class="action-panel-heading"><div><span class="question-instruction">ANSWER EARNED ENERGY</span><h3>Choose your action</h3></div><span class="energy-total">⚡ <b id="active-energy">0</b></span></div>
+              <div class="action-grid" id="action-grid" role="group" aria-label="Choose a race action"></div>
+              <div class="action-feedback" id="action-feedback" aria-live="polite"></div>
+            </div>
           </div>
         </section>
 

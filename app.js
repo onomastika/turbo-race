@@ -19,6 +19,10 @@ const laneRoads = [$('.lane-one .lane-road'), $('.lane-two .lane-road')];
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, screen]) => screen.classList.toggle('hidden', key !== name));
+  if (name !== 'race') {
+    document.body.classList.remove('projector-mode');
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  }
   if (name === 'race') $('#question-prompt').focus?.({ preventScroll: true });
 }
 
@@ -52,14 +56,20 @@ function updateTrack() {
   });
   const round = Math.floor(race.currentQuestion / 2) + 1;
   $('#round-label').textContent = `ROUND ${Math.min(round, race.rounds)} OF ${race.rounds}`;
-  const activeTeam = race.currentQuestion % 2;
+  const actionTurnFinished = $('#race-board').classList.contains('mode-actions') && !race.pendingAnswer;
+  const activeTeam = actionTurnFinished ? (race.currentQuestion + 1) % 2 : race.currentQuestion % 2;
   $('#streak-value').textContent = race.streaks[activeTeam];
   $('#active-energy').textContent = race.energy[activeTeam];
+  $('#race-stage-turn-name').textContent = `${race.names[activeTeam].toLocaleUpperCase()}'S MOVE`;
+  $('.race-stage-turn .turn-dot').style.background = activeTeam === 0 ? 'var(--blue)' : 'var(--coral)';
 }
 
 function renderQuestion() {
   if (race.winner !== null || race.currentQuestion >= race.questions.length) return finishRace();
   const question = race.questions[race.currentQuestion];
+  $('#race-board').classList.add('mode-question');
+  $('#race-board').classList.remove('mode-actions');
+  $('#race-stage-turn').classList.add('hidden');
   const team = race.currentQuestion % 2;
   $('#turn-name').textContent = `${race.names[team].toLocaleUpperCase()}' TURN`;
   $('.turn-dot').style.background = team === 0 ? 'var(--blue)' : 'var(--coral)';
@@ -107,6 +117,9 @@ function chooseAnswer(index, selectedButton) {
 }
 
 function renderActions() {
+  $('#race-board').classList.remove('mode-question');
+  $('#race-board').classList.add('mode-actions');
+  $('#race-stage-turn').classList.remove('hidden');
   const actionPanel = $('#action-panel');
   actionPanel.classList.remove('hidden');
   $('#answer-grid').classList.add('hidden');
