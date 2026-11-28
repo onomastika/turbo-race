@@ -72,3 +72,24 @@ body { min-width: 280px; }
 
 /* WebKit includes transformed decorative scenery in root scroll bounds. Clip only decoration, not controls. */
 @media(max-width:700px){.setup-screen{min-width:0;max-width:100%;overflow:hidden;padding-top:26px}.track-art{left:0;right:0;max-width:100%;overflow:hidden}.hero-copy,.setup-card{min-width:0;max-width:100%}.app-shell{min-width:0;max-width:100%;}.hero-copy h1{overflow-wrap:break-word}.topbar-right{min-width:0}.classroom-tag{display:none}}
+
+/* Prevent intrinsic form widths and scrollable focus targets from expanding
+   narrow WebKit flex containers. Keep the entire form in the viewport. */
+@media(max-width:700px){
+ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+ .app-shell{width:100%;min-width:0;max-width:100%}
+ .app-shell>main,.setup-screen{width:100%;min-width:0;max-width:100%}
+ .setup-screen{align-items:stretch}
+ .setup-screen>.hero-copy,.setup-screen>.setup-card{width:100%;min-width:0;max-width:100%;align-self:stretch;flex-shrink:0}
+ .setup-card .select-wrap,.setup-card .team-fields,.setup-card .team-fields>div,.setup-card .team-input,.setup-card .team-input input,.setup-card .select-wrap select{min-width:0;max-width:100%}
+ .team-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .team-input input{flex:1 1 0;width:0}
+ .select-wrap select{flex:1 1 0;width:0}
+ .player-count-button,.length-button{min-width:0}
+}
+@media(max-width:370px){
+ .team-fields{grid-template-columns:minmax(0,1fr)}
+ .topbar .brand{font-size:19px;gap:5px}
+ .topbar .brand img{width:30px;height:30px}
+ .topbar .icon-button{width:38px;height:38px}
+}

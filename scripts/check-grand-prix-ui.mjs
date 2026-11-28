@@ -81,7 +81,7 @@ async function answer(page, first=false, virtualTime=false) {
   await page.locator('#action-panel').waitFor({state:'visible'});
 }
 try {
-  for (const vp of viewports) {
+  for (const vp of [...viewports].sort((a,b)=>a.width-b.width)) {
     const context=await browser.newContext({viewport:{width:vp.width,height:vp.height}});
     const page=await context.newPage();
     const errors=[];
