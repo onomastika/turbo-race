@@ -117,7 +117,7 @@ try {
     assert.equal(await page.locator('.action-button').count(),5);
     const iconUrls=await page.locator('.action-icon').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]));
     assert.equal(new Set(iconUrls).size,5,'Custom icons must be distinct');
-    assert(iconUrls.every(url=>url?.includes('/assets/ui-night/')),'Missing custom action icon');
+    assert(iconUrls.every(url=>url?.includes('/assets/ui-day/')),'Missing Daylight custom action icon');
     for(const url of iconUrls) {
       const response=await page.request.get(url);
       assert(response.ok() && (await response.text()).includes('<svg'),'Invalid SVG icon: '+url);
@@ -127,6 +127,8 @@ try {
     await page.locator('#theme-race').click();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await bounds(page,'.action-button','dark action',vp.projector);
+    assert(await page.locator('.action-icon').evaluateAll(es=>es.every(e=>getComputedStyle(e).backgroundImage.includes('/assets/ui-night/'))),'Night Circuit icons must stay unchanged');
+    if(vp.width===1920) await capture(page,'06-night-secondary');
     await page.locator('#theme-race').click();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     await bounds(page,'.action-button','action',vp.projector);
