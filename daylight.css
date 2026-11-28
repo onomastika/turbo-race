@@ -71,3 +71,28 @@
 [data-theme="light"] .podium-info strong{color:#173957}
 [data-theme="light"] .secondary-button{background:#fff;color:#254666;border-color:#a4bdd6}
 @media(max-width:700px){.topbar-right{gap:5px}.theme-toggle{padding:6px 8px;font-size:12px;min-height:40px}.topbar .theme-label{display:none}.topbar .brand{min-width:0;flex-shrink:1}.race-tools .theme-toggle{font-size:12px;min-height:44px}}
+
+/* Daylight polish: preserve the published palette, composition and original
+   Night Circuit icon set. No geometry, game logic or racer animation changes. */
+[data-theme="light"] .race-track-card:after{content:"DAYLIGHT / RACE ARENA"}
+[data-theme="light"] .setup-card{box-shadow:0 4px 0 #d4e3f0,0 12px 35px #1d527624}
+[data-theme="light"] .race-board,[data-theme="light"] .projector-mode .race-board{box-shadow:0 4px 0 #d1e1ee,0 10px 28px #24476722}
+[data-theme="light"] .race-track-card:before{opacity:.65}
+[data-theme="light"] .question-card:before{opacity:.45}
+[data-theme="light"] .team-lane .lane-road{box-shadow:inset 0 3px 0 #ffffff18,inset 0 -3px 0 #0002,0 3px 0 #9db5c766}
+[data-theme="light"] .race-board.mode-actions .finish-banner{background:#fff;border-color:#a7c3df;color:#244767}
+[data-theme="light"] .race-board.mode-actions .track-meta{border-top-color:#a1bad3}
+[data-theme="light"] .race-board.mode-actions .action-button[aria-label^="Accelerate,"]:not(:disabled){background:linear-gradient(145deg,#fff,#e4f3fc)}
+[data-theme="light"] .race-board.mode-actions .action-button[aria-label^="Nitro,"]:not(:disabled){background:linear-gradient(145deg,#fff,#fff1cc)}
+[data-theme="light"] .race-board.mode-actions .action-button[aria-label^="Oil slick,"]:not(:disabled){background:linear-gradient(145deg,#fff,#eee9fb)}
+[data-theme="light"] .race-board.mode-actions .action-button[aria-label^="Shield,"]:not(:disabled){background:linear-gradient(145deg,#fff,#e5f5ed)}
+[data-theme="light"] .race-board.mode-actions .action-button:not(:disabled) .action-cost{box-shadow:inset 0 1px 0 #fff8}
+[data-theme="light"] .race-board.mode-actions .action-button:disabled{border-style:dashed;border-top-style:solid}
+[data-theme="light"] .primary-button:hover{box-shadow:0 7px 0 #103d75,0 8px 18px #1356a026}
+[data-theme="light"] .primary-button:active{box-shadow:0 2px 0 #103d75}
+[data-theme="light"] button:focus-visible,[data-theme="light"] a:focus-visible{outline:3px solid #1265b0;outline-offset:3px}
+[data-theme="light"] .result-screen{box-shadow:0 4px 0 #d4e3f0,0 12px 35px #1d527624}
+@media(hover:hover) and (pointer:fine){
+ [data-theme="light"] .race-board.mode-actions .action-button[aria-label]:hover:not(:disabled){background:#d8eaff;border-color:#2678b6;box-shadow:0 4px 0 #b3cce2,0 0 14px #2678b622}
+}
+@media(prefers-reduced-motion:reduce){[data-theme="light"] .action-button:hover:not(:disabled) .action-icon{filter:none}}
