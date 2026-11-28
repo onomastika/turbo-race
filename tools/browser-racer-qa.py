@@ -59,10 +59,11 @@ def answer(page, correct=True, keyboard=False):
     expect(page.locator('#race-board')).to_have_class('race-board mode-actions')
     expect(page.locator('#action-panel')).to_be_visible()
 
-def action(page, label, result_expected=None, roll=None, last=False):
+def action(page, label, result_expected=None, roll=None, last=False, feedback=None):
     if roll is not None: page.evaluate('(value)=>{Math.random=()=>value}',roll)
     page.locator('#action-grid button').filter(has_text=label).click()
     if result_expected is not None: assert positions(page)==result_expected, (label,positions(page),result_expected)
+    if feedback: expect(page.locator('#action-feedback')).to_contain_text(feedback)
     if last: expect(page.locator('#result-screen')).to_be_visible()
     else: expect(page.locator('#race-board')).to_have_class('race-board mode-question')
 
@@ -134,8 +135,7 @@ def run(browser,base,out):
         start(page,2)
         answer(page);action(page,'Accelerate',[2,0])
         answer(page);action(page,'Shield',[2,0])
-        answer(page);action(page,'Oil slick',[2,0])
-        assert 'shield' in page.locator('#action-feedback').text_content().lower()
+        answer(page);action(page,'Oil slick',[2,0],feedback='shield')
         answer(page);action(page,'Accelerate',[2,2])
         answer(page);action(page,'Nitro',[7,2])
         answer(page);action(page,'Redline',[7,0],roll=.9)
@@ -146,6 +146,25 @@ def run(browser,base,out):
         page.locator('#quit-button').click();expect(page.locator('#setup-screen')).to_be_visible()
         assert not errors,errors
         report['scenarios'].append({'name':'all actions, blocked oil, both redline rolls, winner, restart','status':'pass'})
+    finally: ctx.close()
+    ctx,page,errors=make_page(browser,base,(1920,1080),fixture=True)
+    try:
+        start(page,2)
+        page.locator('#projector-button').click()
+        expect(page.locator('body')).to_have_class('projector-mode')
+        answer(page);action(page,'Shield',[0,0])
+        answer(page);action(page,'Shield',[0,0])
+        answer(page);action(page,'Oil slick',[0,0])
+        answer(page);action(page,'Oil slick',[0,0])
+        for i in range(4):
+            answer(page)
+            if i==0: page.screenshot(path=str(out/'fixture-projector.png'))
+            action(page,'Accelerate',[2*(i+1),2*i])
+            answer(page);action(page,'Accelerate',[2*(i+1)]*2,last=i==3)
+        expect(page.locator('#result-title')).to_have_text('Photo finish!')
+        expect(page.locator('#podium .podium-pokemon.racer-art')).to_have_count(2)
+        assert not errors,errors
+        report['scenarios'].append({'name':'projector mode, tie, equal results','status':'pass'})
     finally: ctx.close()
     ctx,page,errors=make_page(browser,base,(1280,720),fixture=True,missing=True,slow=True,reduced=True)
     try:
