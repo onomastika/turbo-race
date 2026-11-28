@@ -94,6 +94,7 @@ try {
     await bounds(page,'.track-lane','lane',vp.projector);
     await bounds(page,'.action-button','action',vp.projector);
     await noOverflow(page);
+    await page.waitForFunction(()=>[...document.querySelectorAll('.race-monster')].every(e=>e.complete&&e.naturalWidth>0),{},{timeout:15000});
     assert(await page.locator('.race-monster').evaluateAll(es=>es.every(e=>e.complete&&e.naturalWidth>0)), 'Racer asset failed');
     await capture(page,'03-arena-'+vp.width+'x'+vp.height);
     const original=await context.newPage();
