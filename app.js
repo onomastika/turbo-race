@@ -1,4 +1,4 @@
-import { PACKS, createRace, answerQuestion, availableActions, takeAction } from './game.js';
+import { PACKS, createRace, answerQuestion, availableActions, takeAction } from './game.js?v=four-teams-2';
 
 const $ = (selector) => document.querySelector(selector);
 const screens = { setup: $('#setup-screen'), race: $('#race-screen'), result: $('#result-screen') };
