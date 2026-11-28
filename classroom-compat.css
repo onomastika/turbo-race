@@ -69,3 +69,6 @@ body { min-width: 280px; }
 
 /* Explicit physical offsets for browsers predating CSS inset. */
 .race-screen { top:0;right:0;bottom:0;left:0; }
+
+/* WebKit includes transformed decorative scenery in root scroll bounds. Clip only decoration, not controls. */
+@media(max-width:700px){.setup-screen{min-width:0;max-width:100%;overflow:hidden;padding-top:26px}.track-art{left:0;right:0;max-width:100%;overflow:hidden}.hero-copy,.setup-card{min-width:0;max-width:100%}.app-shell{min-width:0;max-width:100%;}.hero-copy h1{overflow-wrap:break-word}.topbar-right{min-width:0}.classroom-tag{display:none}}

@@ -93,6 +93,13 @@ try {
       return route.abort();
     });
     await page.goto(base);
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    await page.locator('#theme-setup').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    await page.reload();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    await page.locator('#theme-setup').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     await page.locator('[data-players="4"]').click();
     assert.equal(await page.locator('#team-fields input').count(),4);
     await bounds(page,'#team-fields input','setup input');
@@ -117,6 +124,11 @@ try {
     }
     await page.waitForTimeout(330);
     await bounds(page,'.track-lane','lane',vp.projector);
+    await page.locator('#theme-race').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    await bounds(page,'.action-button','dark action',vp.projector);
+    await page.locator('#theme-race').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     await bounds(page,'.action-button','action',vp.projector);
     await noOverflow(page);
     await page.waitForFunction(()=>[...document.querySelectorAll('.race-monster')].every(e=>e.complete&&e.naturalWidth>0),null,{timeout:15000});
