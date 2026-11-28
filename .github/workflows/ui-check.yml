@@ -1,0 +1,26 @@
+name: Turbo Race UI checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  classroom-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Game tests
+        run: npm test
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Classroom browser checks
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/turbo-http.log 2>&1 &
+          for n in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/check-grand-prix-ui.mjs
