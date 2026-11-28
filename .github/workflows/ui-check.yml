@@ -1,4 +1,4 @@
-name: Turbo Race UI checks
+name: Night Circuit production verification
 on:
   pull_request:
     branches: [main]
@@ -19,17 +19,16 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.57.0
           npx playwright install --with-deps chromium
-      - name: Classroom browser checks
-        env:
-          UI_SCREENSHOTS: /tmp/turbo-ui-screens
+      - name: Verify public deployment byte for byte
         run: |
-          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/turbo-http.log 2>&1 &
-          for n in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          node scripts/check-grand-prix-ui.mjs
-      - name: Upload browser screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: night-circuit-screens
-          path: /tmp/turbo-ui-screens
-          if-no-files-found: ignore
+          set -euo pipefail
+          base=https://onomastika.github.io/turbo-race
+          for f in index.html ui-grand-prix.css styles.css app.js game.js assets/pokemon-pikachu.svg assets/pokemon-charmander.svg assets/pokemon-bulbasaur.svg assets/pokemon-squirtle.svg assets/ui-night/*.svg; do
+            curl -fsS --retry 3 "$base/$f?qa=night-circuit-2" -o /tmp/turbo-prod-file
+            cmp "$f" /tmp/turbo-prod-file
+            echo "MATCH $f"
+          done
+      - name: Browser acceptance on public site
+        env:
+          UI_TEST_URL: https://onomastika.github.io/turbo-race/
+        run: node scripts/check-grand-prix-ui.mjs
