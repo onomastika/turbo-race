@@ -111,13 +111,15 @@ try {
     await page.locator('.answer-button').first().waitFor();
     await bounds(page,'.answer-button','answer',vp.projector);
     await bounds(page,'#question-prompt','question',vp.projector);
+    assert.equal(await page.locator('.race-track-card').isVisible(),false);
+    assert.equal(await page.locator('#action-panel').isVisible(),false);
     if(vp.width===1920) await capture(page,'02-question');
     await answer(page,true);
     assert.equal(await page.locator('.track-lane').count(),4);
     assert.equal(await page.locator('.action-button').count(),5);
     const iconUrls=await page.locator('.action-icon').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]));
     assert.equal(new Set(iconUrls).size,5,'Custom icons must be distinct');
-    assert(iconUrls.every(url=>url?.includes('/assets/ui-night/')),'Missing custom action icon');
+    assert(iconUrls.every(url=>url?.includes('/assets/ui-comic/')),'Missing Comic Sports action icon');
     for(const url of iconUrls) {
       const response=await page.request.get(url);
       assert(response.ok() && (await response.text()).includes('<svg'),'Invalid SVG icon: '+url);
@@ -127,9 +129,21 @@ try {
     await page.locator('#theme-race').click();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await bounds(page,'.action-button','dark action',vp.projector);
+    const nightUrls=await page.locator('.action-icon').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage));
+    assert.equal(new Set(nightUrls).size,5,'Night icon set must remain distinct');
+    assert(nightUrls.every(url=>url.includes('/assets/ui-night/')),'Night icon set changed');
+    if(vp.width===1920) await capture(page,'05-night-arena');
     await page.locator('#theme-race').click();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     await bounds(page,'.action-button','action',vp.projector);
+    assert.equal(await page.locator('#question-card').isVisible(),false);
+    assert.equal(await page.locator('.comic-active-team').count(),1);
+    const energy=Number(await page.locator('#active-energy').textContent());
+    assert.equal(await page.locator('.comic-energy-scale [data-filled="true"]').count(),energy);
+    await settleFit(page);
+    const ratios=await page.evaluate(()=>['.race-header','.race-track-card','#action-panel'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().height/innerHeight*1000)/10));
+    console.log('Comic Sports '+engine+' '+vp.width+'x'+vp.height+' header/arena/dock: '+ratios.join('/')+'%');
+    if(vp.width>=1280 && vp.height>=720) for(let i=0;i<3;i++) assert(Math.abs(ratios[i]-[15,70,15][i])<=3,'Comic layout ratio: '+ratios.join('/'));
     await noOverflow(page);
     await page.waitForFunction(()=>[...document.querySelectorAll('.race-monster')].every(e=>e.complete&&e.naturalWidth>0),null,{timeout:15000});
     assert(await page.locator('.race-monster').evaluateAll(es=>es.every(e=>e.complete&&e.naturalWidth>0)), 'Racer asset failed');
@@ -142,6 +156,7 @@ try {
     if(vp.width<=1920) await capture(page,'03-arena-'+vp.width+'x'+vp.height);
     const original=await context.newPage();
     await original.route('**/ui-grand-prix.css*', route=>route.abort());
+    await original.route('**/comic-daylight.css*', route=>route.abort());
     await start(original,vp);
     await answer(original,true);
     assert.deepEqual(await animations(page),await animations(original),'Racer computed styles changed');
