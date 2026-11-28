@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "theme": "comic-sports-daylight",
+  "status": "proposed implementation tokens, visual reference approved; do not treat as game rules",
+  "scope": "html[data-theme=light]",
+  "desktopHeightFractions": {"header": 0.15, "arena": 0.70, "abilities": 0.15, "tolerancePercentagePoints": 3, "baselineMinWidth": 1280, "baselineMinHeight": 720},
+  "arena": {"teamHudWidthFraction": [0.15, 0.18], "checkpointFractions": [0.25, 0.5, 0.75], "teams": [2,3,4], "checkpointBehavior": "decoration only", "preserveRacerGeometry": true},
+  "dock": {"energyWidthFraction": [0.20, 0.27], "order": ["accelerate", "nitro", "redline", "oil", "shield"], "energyCapVerifiedInBaseGame": 6},
+  "colors": {"paper":"#FFFDF5", "ice":"#EDF6FA", "navy":"#102940", "navyDeep":"#081D31", "mutedInk":"#425C72", "activeYellow":"#FFD819", "orangeAccent":"#FF6C22", "white":"#FFFFFF", "line":"#B7D0DF", "disabled":"#E6E9EC", "teamTints":{"yellow":"#FFE383", "red":"#FF9FA3", "green":"#B4EBA0", "blue":"#80D2FA"}, "abilityAccents":{"accelerate":"#E8B000", "nitro":"#ED771B", "redline":"#DD3958", "oil":"#884DD1", "shield":"#159ACD"}, "correct":"#116741", "incorrect":"#9F2944"},
+  "typography": {"displayFallback":"Impact, Arial Black, Arial, sans-serif", "bodyFallback":"Arial, Segoe UI, sans-serif", "displayWeight":800, "bodyWeight":600, "fullHDTargetsPx":{"turnHeading":[34,52],"teamName":[20,26],"position":[26,36],"activeEnergy":[44,64],"actionLabel":[20,26],"actionDetail":[16,20],"questionPrompt":[56,84],"answer":[30,42]},"notes":"Targets at logical 1920x1080; scale adaptively and inspect actual projector pixels. Avoid italicizing long question text."},
+  "geometry": {"spacingPx":[4,8,12,16,24,32],"borderPx":[1,2,3],"radiusPx":[6,10,16],"minimumTouchTargetPx":44,"svgViewBox":[0,0,96,96]},
+  "motionMs": {"screenTransition":[140,220],"energy":[250,450],"press":[120,180],"accelerate":[350,650],"nitro":[550,900],"redline":[350,750],"oil":[300,650],"shield":[250,600],"score":[200,350],"victory":[600,1200],"idle":[3000,6000]},
+  "constraints": {"noGameplayChanges":true,"noRacerAssetOrAnimationChanges":true,"nightThemeUnchanged":true,"noQuestionOnRaceScreen":true,"noExternalRuntimeDependencies":true,"noPaidServices":true,"reducedMotion":true,"mobileVerticalScrollAllowed":true}
+}

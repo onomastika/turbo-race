@@ -1,4 +1,4 @@
-import { PACKS, createRace, answerQuestion, availableActions, takeAction } from './game.js?v=pokemon-racers-2';
+import { PACKS, createRace, answerQuestion, availableActions, takeAction } from './game.js?v=classroom-compat-3';
 
 import { AnimationClock, RacerAnimator, animationPlan, resultPlan, loadRacerArt } from './racer-animation.js?v=animation-v1-2';
 
@@ -127,6 +127,7 @@ function renderTrackLanes() {
 }
 
 renderTeamFields();
+$('#compat-message').classList.add('hidden');
 
 function showScreen(name) {
   if (name !== 'race') {
@@ -145,13 +146,13 @@ function showScreen(name) {
     document.body.classList.remove('projector-mode');
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   }
-  if (name === 'race') $('#question-prompt').focus?.({ preventScroll: true });
+  if (name === 'race') $('#question-prompt').focus({ preventScroll: true });
 }
 
 function playTone(type) {
   if (!soundEnabled) return;
   try {
-    audioContext ??= new AudioContext();
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.type = 'sine';
@@ -180,7 +181,12 @@ function updateTrack() {
   const round = Math.floor(race.currentQuestion / race.names.length) + 1;
   $('#round-label').textContent = `ROUND ${Math.min(round, race.rounds)} OF ${race.rounds}`;
   const actionTurnFinished = $('#race-board').classList.contains('mode-actions') && !race.pendingAnswer;
-  const activeTeam = race.pendingAnswer?.team ?? (actionTurnFinished ? (race.currentQuestion - 1 + race.names.length) % race.names.length : race.currentQuestion % race.names.length);
+  const activeTeam = race.pendingAnswer ? race.pendingAnswer.team : (actionTurnFinished ? (race.currentQuestion - 1 + race.names.length) % race.names.length : race.currentQuestion % race.names.length);
+  // Presentation only: derive highlights and the six-segment energy meter from race state.
+  laneNames.forEach((name, team) => name.closest('.track-lane').classList.toggle('comic-active-team', team === activeTeam));
+  $('#comic-round').textContent = $('#round-label').textContent;
+  const meter = $('.comic-energy-scale');
+  [...meter.children].forEach((segment, i) => segment.setAttribute('data-filled', String(i < race.energy[activeTeam])));
   $('#streak-value').textContent = race.streaks[activeTeam];
   $('#active-energy').textContent = race.energy[activeTeam];
   $('#race-stage-turn-name').textContent = `${race.names[activeTeam].toLocaleUpperCase()} · CHOOSE A MOVE`;
@@ -191,6 +197,7 @@ function renderQuestion() {
   setLaneVisibility(false);
   if (race.winner !== null || race.currentQuestion >= race.questions.length) return finishRace();
   const question = race.questions[race.currentQuestion];
+  $('#race-fit-frame').classList.remove('comic-actions');
   $('#race-board').classList.add('mode-question');
   $('#race-board').classList.remove('mode-actions');
   $('#race-stage-turn').classList.add('hidden');
@@ -244,6 +251,7 @@ function chooseAnswer(index, selectedButton) {
 function renderActions() {
   setLaneVisibility(true);
   $('#race-board').classList.remove('mode-question');
+  $('#race-fit-frame').classList.add('comic-actions');
   $('#race-board').classList.add('mode-actions');
   $('#race-stage-turn').classList.remove('hidden');
   const actionPanel = $('#action-panel');
@@ -341,6 +349,14 @@ function chooseAction(actionId) {
   const before = [...race.positions];
   const result = takeAction(race, actionId, Math.random, oilTargetFor(race.pendingAnswer.team));
   animateAction(result, before);
+  // Decorative UI pulse on the actual affected lane. No timer or rule changes.
+  const effectTeam = result.action === 'oil' ? result.opponent : result.team;
+  const effectKind = result.action === 'oil' && result.blocked ? 'shield' : result.action === 'redline' ? 'redline-' + result.roll : result.action;
+  const effectLane = laneNames[effectTeam].closest('.track-lane');
+  effectLane.removeAttribute('data-comic-effect');
+  void effectLane.offsetWidth;
+  effectLane.setAttribute('data-comic-effect', effectKind);
+  window.setTimeout(() => effectLane.removeAttribute('data-comic-effect'), 850);
   $('#action-feedback').textContent = actionMessage(result);
   $('#action-feedback').className = `action-feedback${actionId === 'redline' ? ' action-feedback-risk' : ''}`;
   [...$('#action-grid').children].forEach((button) => { button.disabled = true; });
@@ -397,7 +413,8 @@ $('.length-buttons').addEventListener('click', (event) => {
   const button = event.target.closest('[data-length]');
   if (!button) return;
   selectedLength = Number(button.dataset.length);
-  $('.length-button.selected')?.classList.remove('selected');
+  const selected = $('.length-button.selected');
+  if (selected) selected.classList.remove('selected');
   button.classList.add('selected');
 });
 $('.player-count-buttons').addEventListener('click', (event) => {
@@ -444,5 +461,5 @@ document.addEventListener('keydown', (event) => {
   if (screens.race.classList.contains('hidden') || event.altKey || event.ctrlKey || event.metaKey || !$('#action-panel').classList.contains('hidden')) return;
   const key = event.key.toLowerCase();
   const index = ['a', 'b', 'c', 'd'].indexOf(key);
-  if (index >= 0) $('#answer-grid').children[index]?.click();
+  if (index >= 0 && $('#answer-grid').children[index]) $('#answer-grid').children[index].click();
 });

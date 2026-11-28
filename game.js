@@ -148,7 +148,7 @@ export function answerQuestion(race, answerIndex) {
 }
 
 export function availableActions(race) {
-  if (!race?.answered || !race.pendingAnswer) return [];
+  if ((!race || !race.answered) || !race.pendingAnswer) return [];
   const team = race.pendingAnswer.team;
   return ACTIONS.map((action) => ({
     ...action,
@@ -157,7 +157,7 @@ export function availableActions(race) {
 }
 
 export function takeAction(race, actionId, random = Math.random, targetTeam = null) {
-  if (!race?.answered || !race.pendingAnswer || race.winner !== null) throw new Error('Answer a question before choosing an action.');
+  if ((!race || !race.answered) || !race.pendingAnswer || race.winner !== null) throw new Error('Answer a question before choosing an action.');
   const action = ACTIONS.find((option) => option.id === actionId);
   if (!action) throw new Error('Choose a valid action.');
   const team = race.pendingAnswer.team;
