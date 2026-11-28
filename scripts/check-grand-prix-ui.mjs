@@ -25,7 +25,14 @@ const capture = async (page, name) => {
 };
 const properties = ['width','height','animationName','animationDuration','animationDelay','transformOrigin','objectFit','filter'];
 async function start(page, vp) {
-  await page.addInitScript(() => { Math.random = () => 0.25; });
+  await page.addInitScript(() => {
+    Math.random = () => 0.25;
+    // Preserve the requested emulated viewport. Native fullscreen may switch
+    // Firefox to the host screen size; separately test real fullscreen below.
+    Object.defineProperty(Element.prototype, 'requestFullscreen', {
+      configurable: true, value: function () { return Promise.reject(new Error('Fullscreen disabled for viewport matrix')); }
+    });
+  });
   await page.goto(base, {waitUntil:'load'});
   await page.locator('[data-players="4"]').click();
   for (let i=1;i<=4;i++) await page.locator('#team-'+i).fill('LongTeamName000'+i);
@@ -41,14 +48,15 @@ async function settleFit(page) {
 }
 async function bounds(page, selector, label, withinViewport = false) {
   await settleFit(page);
+  const viewport = await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
   const list = page.locator(selector);
   assert(await list.count(), 'Missing '+label);
   for (const elem of await list.all()) {
     assert(await elem.isVisible(), label+' invisible');
     const b = await elem.boundingBox();
     assert(b && b.width > 0 && b.height > 0, label+' empty');
-    assert(b.x >= -1 && b.x+b.width <= page.viewportSize().width+1, label+' horizontally clipped: '+JSON.stringify(b));
-    if (withinViewport) assert(b.y >= -1 && b.y+b.height <= page.viewportSize().height+1, label+' outside projector: '+JSON.stringify(b));
+    assert(b.x >= -1 && b.x+b.width <= viewport.width+1, label+' horizontally clipped: '+JSON.stringify(b));
+    if (withinViewport) assert(b.y >= -1 && b.y+b.height <= viewport.height+1, label+' outside projector: '+JSON.stringify(b));
   }
 }
 async function noOverflow(page) {
@@ -92,6 +100,7 @@ try {
     await noOverflow(page);
     if(vp.width===1920) await capture(page,'01-setup');
     await start(page,vp);
+    assert.deepEqual(await page.evaluate(()=>({width:innerWidth,height:innerHeight})),{width:vp.width,height:vp.height},'Viewport matrix must use the actual requested dimensions');
     await page.locator('.answer-button').first().waitFor();
     await bounds(page,'.answer-button','answer',vp.projector);
     await bounds(page,'#question-prompt','question',vp.projector);
@@ -154,6 +163,18 @@ try {
     await context.close();
     console.log('PASS '+engine+' '+vp.width+'x'+vp.height+' / '+(vp.projector?'projector':'mobile'));
   }
+  const nativeContext=await browser.newContext({viewport:{width:1280,height:720}});
+  const nativePage=await nativeContext.newPage();
+  await nativePage.goto(base);
+  await nativePage.locator('[data-players="4"]').click();
+  await nativePage.locator('#start-button').click();
+  await nativePage.locator('#projector-button').click();
+  await answer(nativePage,true);
+  await nativePage.waitForTimeout(500);
+  await bounds(nativePage,'.track-lane','native fullscreen lane',true);
+  await bounds(nativePage,'.action-button','native fullscreen action',true);
+  await nativeContext.close();
+  console.log('PASS '+engine+' native fullscreen or browser fallback');
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   const page=await context.newPage();
   // Simulate older DOM APIs and exercise the real compatibility polyfill.
