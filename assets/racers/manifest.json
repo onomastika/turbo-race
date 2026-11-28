@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "completion": "incomplete",
+  "racers": {
+    "electric": {
+      "poster": "electric/poster.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "pivot": {
+        "x": 192,
+        "y": 336
+      },
+      "clips": {
+        "idle": {
+          "src": "electric/idle.webp",
+          "frames": 6,
+          "columns": 4,
+          "fps": 6,
+          "loop": true,
+          "available": true
+        },
+        "run": {
+          "src": "electric/run.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 12,
+          "loop": true,
+          "available": true
+        },
+        "boost": {
+          "src": "electric/boost.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 16,
+          "loop": true,
+          "available": true
+        },
+        "jump": {
+          "src": "electric/jump.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 12,
+          "loop": false,
+          "end": "idle",
+          "available": true
+        },
+        "victory": {
+          "src": "electric/victory.webp",
+          "frames": 10,
+          "columns": 4,
+          "fps": 10,
+          "loop": false,
+          "end": "hold",
+          "available": true
+        },
+        "hit": {
+          "src": "electric/hit.webp",
+          "frames": 6,
+          "columns": 4,
+          "fps": 10,
+          "loop": false,
+          "end": "idle",
+          "available": true
+        },
+        "defeat": {
+          "src": "electric/defeat.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 8,
+          "loop": false,
+          "end": "hold",
+          "available": true
+        }
+      }
+    },
+    "fire": {
+      "poster": "fire/poster.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "pivot": {
+        "x": 192,
+        "y": 336
+      },
+      "clips": {
+        "idle": {
+          "src": "fire/idle.webp",
+          "frames": 6,
+          "columns": 4,
+          "fps": 6,
+          "loop": true,
+          "available": false
+        },
+        "run": {
+          "src": "fire/run.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 12,
+          "loop": true,
+          "available": false
+        },
+        "boost": {
+          "src": "fire/boost.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 16,
+          "loop": true,
+          "available": false
+        },
+        "jump": {
+          "src": "fire/jump.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 12,
+          "loop": false,
+          "end": "idle",
+          "available": false
+        },
+        "victory": {
+          "src": "fire/victory.webp",
+          "frames": 10,
+          "columns": 4,
+          "fps": 10,
+          "loop": false,
+          "end": "hold",
+          "available": false
+        },
+        "hit": {
+          "src": "fire/hit.webp",
+          "frames": 6,
+          "columns": 4,
+          "fps": 10,
+          "loop": false,
+          "end": "idle",
+          "available": false
+        },
+        "defeat": {
+          "src": "fire/defeat.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 8,
+          "loop": false,
+          "end": "hold",
+          "available": false
+        }
+      }
+    },
+    "nature": {
+      "poster": "nature/poster.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "pivot": {
+        "x": 192,
+        "y": 336
+      },
+      "clips": {
+        "idle": {
+          "src": "nature/idle.webp",
+          "frames": 6,
+          "columns": 4,
+          "fps": 6,
+          "loop": true,
+          "available": false
+        },
+        "run": {
+          "src": "nature/run.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 12,
+          "loop": true,
+          "available": false
+        },
+        "boost": {
+          "src": "nature/boost.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 16,
+          "loop": true,
+          "available": false
+        },
+        "jump": {
+          "src": "nature/jump.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 12,
+          "loop": false,
+          "end": "idle",
+          "available": false
+        },
+        "victory": {
+          "src": "nature/victory.webp",
+          "frames": 10,
+          "columns": 4,
+          "fps": 10,
+          "loop": false,
+          "end": "hold",
+          "available": false
+        },
+        "hit": {
+          "src": "nature/hit.webp",
+          "frames": 6,
+          "columns": 4,
+          "fps": 10,
+          "loop": false,
+          "end": "idle",
+          "available": false
+        },
+        "defeat": {
+          "src": "nature/defeat.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 8,
+          "loop": false,
+          "end": "hold",
+          "available": false
+        }
+      }
+    },
+    "water": {
+      "poster": "water/poster.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "pivot": {
+        "x": 192,
+        "y": 336
+      },
+      "clips": {
+        "idle": {
+          "src": "water/idle.webp",
+          "frames": 6,
+          "columns": 4,
+          "fps": 6,
+          "loop": true,
+          "available": false
+        },
+        "run": {
+          "src": "water/run.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 12,
+          "loop": true,
+          "available": false
+        },
+        "boost": {
+          "src": "water/boost.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 16,
+          "loop": true,
+          "available": false
+        },
+        "jump": {
+          "src": "water/jump.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 12,
+          "loop": false,
+          "end": "idle",
+          "available": false
+        },
+        "victory": {
+          "src": "water/victory.webp",
+          "frames": 10,
+          "columns": 4,
+          "fps": 10,
+          "loop": false,
+          "end": "hold",
+          "available": false
+        },
+        "hit": {
+          "src": "water/hit.webp",
+          "frames": 6,
+          "columns": 4,
+          "fps": 10,
+          "loop": false,
+          "end": "idle",
+          "available": false
+        },
+        "defeat": {
+          "src": "water/defeat.webp",
+          "frames": 8,
+          "columns": 4,
+          "fps": 8,
+          "loop": false,
+          "end": "hold",
+          "available": false
+        }
+      }
+    }
+  }
+}

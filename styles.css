@@ -67,3 +67,10 @@ body.projector-mode{background:#fff}.projector-mode .app-shell{max-width:none;pa
   .race-board.mode-actions #track-lanes[data-teams="4"] .lane-road{height:42px}
   .race-board.mode-actions #track-lanes[data-teams="4"] .race-monster{--racer-width:38px;width:38px}
 }
+
+/* Elemental frame renderer: outer box owns track motion, inner canvas owns art. */
+.race-board .race-monster.racer-art{animation:none!important;transform:translateY(-50%);height:var(--racer-width);aspect-ratio:1;filter:drop-shadow(0 3px 2px #071b2c65);pointer-events:none}
+.podium-pokemon.racer-art{animation:none!important;flex-shrink:0;width:clamp(54px,7vw,100px);height:clamp(54px,7vw,100px)}
+.hero-pokemon.racer-art-hero{animation:none!important}
+.lane-road.racer-shield-confirmed{outline:2px solid #a4e7ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.race-monster.racer-art{transition:none!important}.lane-road.race-running:before{animation:none!important;opacity:0}}

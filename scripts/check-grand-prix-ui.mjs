@@ -159,8 +159,8 @@ try {
     console.log('Comic Sports '+engine+' '+vp.width+'x'+vp.height+' header/arena/dock: '+ratios.join('/')+'%');
     if(vp.width>=1280 && vp.height>=720) for(let i=0;i<3;i++) assert(Math.abs(ratios[i]-[15,70,15][i])<=3,'Comic layout ratio: '+ratios.join('/'));
     await noOverflow(page);
-    await page.waitForFunction(()=>[...document.querySelectorAll('.race-monster')].every(e=>e.complete&&e.naturalWidth>0),null,{timeout:15000});
-    assert(await page.locator('.race-monster').evaluateAll(es=>es.every(e=>e.complete&&e.naturalWidth>0)), 'Racer asset failed');
+    await page.waitForFunction(()=>[...document.querySelectorAll('.race-monster')].every(e=>{const img=e instanceof HTMLImageElement?e:e.querySelector('img');return !!img&&img.complete&&img.naturalWidth>0}),null,{timeout:15000});
+    assert(await page.locator('.race-monster').evaluateAll(es=>es.every(e=>{const img=e instanceof HTMLImageElement?e:e.querySelector('img');return !!img&&img.complete&&img.naturalWidth>0})), 'Racer asset failed');
     await bounds(page,'.race-monster','racer',vp.projector);
     assert.equal(external.length,0,'Unexpected external dependency: '+external.join(','));
     if(vp.projector) {
