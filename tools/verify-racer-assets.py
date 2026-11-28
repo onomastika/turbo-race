@@ -96,7 +96,7 @@ def verify(root, posters_only=False):
                             'frame_checks_ok': len(errors) == before})
     poster_bytes = sum(p['bytes'] for p in posters)
     atlas_bytes = sum(a['bytes'] for a in atlases)
-    initial_bytes = poster_bytes + sum(a['bytes'] for a in atlases if a['clip'].endswith('/idle'))
+    initial_bytes = poster_bytes + sum(a['bytes'] for a in atlases if a['clip'].endswith(('/idle', '/run')))
     if initial_bytes > 4 * 1024**2:
         warnings.append('initial budget exceeds 4 MiB; document exception')
     if atlas_bytes > 12 * 1024**2:
