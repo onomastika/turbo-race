@@ -1,0 +1,141 @@
+{
+  "status": "PILOT_NOT_ACCEPTED",
+  "technical_ok": true,
+  "unique_frames": 14,
+  "source_blob": "c75c37448a55eb7bf46a16c75ef223adaa7c280a",
+  "rig_blob": "5bb3e4d0919aa6c589c151f5bd056ecbe9e2289a",
+  "clips": {
+    "idle": {
+      "frames": 6,
+      "fps": 6,
+      "bytes": 356872,
+      "sha256": "0eea578abe6813bf1c6aaecf0f6995b5cecd0db3b0bf683b32516ce2ebec1aac",
+      "bounds": [
+        [
+          46,
+          46,
+          311,
+          337
+        ],
+        [
+          45,
+          48,
+          311,
+          337
+        ],
+        [
+          45,
+          49,
+          311,
+          337
+        ],
+        [
+          45,
+          46,
+          311,
+          337
+        ],
+        [
+          46,
+          45,
+          312,
+          337
+        ],
+        [
+          46,
+          46,
+          311,
+          337
+        ]
+      ]
+    },
+    "run": {
+      "frames": 8,
+      "fps": 12,
+      "bytes": 650206,
+      "sha256": "d0858968b84cd753e97d86892295dac6ef3d7301ff894e14289d2c0d2d2e4b1b",
+      "bounds": [
+        [
+          45,
+          38,
+          311,
+          336
+        ],
+        [
+          45,
+          23,
+          313,
+          336
+        ],
+        [
+          45,
+          36,
+          313,
+          336
+        ],
+        [
+          45,
+          34,
+          311,
+          330
+        ],
+        [
+          46,
+          32,
+          312,
+          309
+        ],
+        [
+          46,
+          42,
+          311,
+          329
+        ],
+        [
+          46,
+          23,
+          312,
+          336
+        ],
+        [
+          45,
+          42,
+          312,
+          336
+        ]
+      ]
+    }
+  },
+  "browser": {
+    "mode": "Real local Chromium; actual atlases embedded in test document only, HTTP navigation blocked. Standalone canvas viewer, not game integration.",
+    "viewports": [
+      [
+        1920,
+        1080
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "drawn_sizes": [
+      64,
+      112,
+      148,
+      384
+    ],
+    "all_frames_seen": true,
+    "page_errors": 0
+  },
+  "visual_gate": "PENDING: shoulder texture, natural contact and overlapping anatomy",
+  "binary_transfer": "Local archive only; Git DNS failure; no runtime asset available flags changed.",
+  "errors": []
+}
