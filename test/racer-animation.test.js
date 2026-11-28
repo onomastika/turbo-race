@@ -31,7 +31,14 @@ test('frame timing, wrap, hold, reduced motion, missing art',()=>{
   assert.equal(frameAt(win,0,true).index,9);
   assert.equal(frameAt({...run,available:false},0),null);
 });
-test('manifest truthfully rejects incomplete artwork',()=>{
-  const errors=validateManifest(manifest);assert.equal(errors.length,28);
-  assert.ok(errors.every(x=>x.endsWith('missing art')));
+test('manifest distinguishes missing artwork from metadata errors',()=>{
+  const errors=validateManifest(manifest);assert.ok(errors.every(x=>x.endsWith('missing art')));
+  assert.equal(errors.length,Object.values(manifest.racers).flatMap(r=>Object.values(r.clips)).filter(c=>c.available!==true).length);
+});
+
+test('loading art is opt-in and missing art never blocks game logic', async()=>{
+  const {loadRacerArt}=await import('../racer-animation.js');
+  const old=globalThis.fetch;
+  globalThis.fetch=async()=>({ok:false});
+  try{assert.equal(await loadRacerArt(new URL('https://invalid.example/manifest.json')),null)}finally{globalThis.fetch=old}
 });
