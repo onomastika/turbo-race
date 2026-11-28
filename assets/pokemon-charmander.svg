@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Charmander">
+  <g stroke="#7b3929" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#f27745" d="M119 111q24 6 24-14 0-9-9-14 3 14-9 15-9 0-8-11-14 12 2 24Z"/><path fill="#ffbf38" d="M131 98q10-9 2-16 0 10-7 10-4 0-4-5-7 9 1 14Z"/>
+    <path fill="#ef7949" d="M42 79q1-28 32-35 31-6 45 18l-3 34q-3 23-28 29l-7 21-19-2-2-19q-20-5-21-27l-15 9-12-10 22-18Z"/>
+    <path fill="#f6aa7c" d="M50 98q28-9 63 2l1 11q-30 14-59 0Z"/>
+    <path fill="#fff" d="M58 72q9-7 17 2l-1 13q-8 5-16-1Zm28 1q9-6 17 3l-1 12q-9 5-16-2Z"/><ellipse cx="68" cy="81" rx="3" ry="5" fill="#40526d" stroke="none"/><ellipse cx="96" cy="82" rx="3" ry="5" fill="#40526d" stroke="none"/>
+    <path fill="none" d="M69 98q10 10 22 0" stroke-width="3"/><path fill="#ef7949" d="m49 111-15 9 7 10 18-9m49-9 15 8-7 10-18-8"/>
+    <path fill="#ffb83d" d="m34 111-4 8 5 4 6-5m75-3 5-5 5 4-5 7"/>
+    <path fill="#ef7949" d="m53 119-6 20 19 3 5-20m27-1 7 21 18-6-7-24"/>
+  </g>
+</svg>

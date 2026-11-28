@@ -4,10 +4,10 @@ const $ = (selector) => document.querySelector(selector);
 const screens = { setup: $('#setup-screen'), race: $('#race-screen'), result: $('#result-screen') };
 const topicSelect = $('#topic-select');
 const teamColors = [
-  { name: 'Blue Rockets', label: '🔵', color: '#3985ec', car: 'assets/car-blue.svg' },
-  { name: 'Orange Comets', label: '🟠', color: '#f36f58', car: 'assets/car-coral.svg' },
-  { name: 'Green Lightning', label: '🟢', color: '#35a879', car: 'assets/car-blue.svg' },
-  { name: 'Purple Meteors', label: '🟣', color: '#8a65d6', car: 'assets/car-coral.svg' },
+  { name: 'Pikachu Crew', label: '⚡', color: '#eebd27', pokemon: 'assets/pokemon-pikachu.svg' },
+  { name: 'Charmander Crew', label: '🔥', color: '#ef7446', pokemon: 'assets/pokemon-charmander.svg' },
+  { name: 'Bulbasaur Crew', label: '🌿', color: '#55a972', pokemon: 'assets/pokemon-bulbasaur.svg' },
+  { name: 'Squirtle Crew', label: '💧', color: '#48a8cf', pokemon: 'assets/pokemon-squirtle.svg' },
 ];
 const teamNameDrafts = teamColors.map((team) => team.name);
 let teamCount = 2;
@@ -18,7 +18,7 @@ let goals = [];
 let energies = [];
 let shields = [];
 let progress = [];
-let cars = [];
+let racers = [];
 let selectedLength = 18;
 let race = null;
 let soundEnabled = true;
@@ -45,9 +45,9 @@ function makeTrackLane(team, index) {
   const lane = document.createElement('div');
   lane.className = `track-lane team-lane team-color-${index + 1}`;
   lane.style.setProperty('--team-color', teamColors[index].color);
-  lane.innerHTML = `<div class="lane-label"><span class="lane-dot"></span><span class="lane-name"></span><span class="shield-badge hidden" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill"></div><img class="race-car" alt="Team car" /></div><div class="lane-score"><div class="position-readout"><strong>0</strong><small>/ <span>${race.length}</span></small></div><span class="energy-readout" title="Action energy">⚡ <b>0</b></span></div>`;
+  lane.innerHTML = `<div class="lane-label"><span class="lane-dot"></span><span class="lane-name"></span><span class="shield-badge hidden" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill"></div><img class="race-monster" alt="Pokémon racer" /></div><div class="lane-score"><div class="position-readout"><strong>0</strong><small>/ <span>${race.length}</span></small></div><span class="energy-readout" title="Action energy">⚡ <b>0</b></span></div>`;
   lane.querySelector('.lane-name').textContent = team;
-  const car = lane.querySelector('.race-car'); car.src = teamColors[index].car; car.alt = `${team} car`;
+  const racer = lane.querySelector('.race-monster'); racer.src = teamColors[index].pokemon; racer.alt = `${team} Pokémon racer`;
   $('#track-lanes').append(lane);
 }
 
@@ -60,7 +60,7 @@ function renderTrackLanes() {
   energies = [...container.querySelectorAll('.energy-readout b')];
   shields = [...container.querySelectorAll('.shield-badge')];
   progress = [...container.querySelectorAll('.progress-fill')];
-  cars = [...container.querySelectorAll('.race-car')];
+  racers = [...container.querySelectorAll('.race-monster')];
   laneRoads = [...container.querySelectorAll('.lane-road')];
   container.dataset.teams = String(race.names.length);
 }
@@ -103,7 +103,7 @@ function updateTrack() {
     const percent = Math.min(100, race.positions[team] / race.length * 100);
     progress[team].style.width = `${percent}%`;
     progress[team].style.backgroundColor = teamColors[team].color;
-    cars[team].style.left = `min(calc(${percent}% - 1px), calc(100% - var(--car-width)))`;
+    racers[team].style.left = `min(calc(${percent}% - 1px), calc(100% - var(--racer-width)))`;
   });
   const round = Math.floor(race.currentQuestion / race.names.length) + 1;
   $('#round-label').textContent = `ROUND ${Math.min(round, race.rounds)} OF ${race.rounds}`;
@@ -223,15 +223,15 @@ function actionMessage(result) {
 
 function animateAction(result) {
   const runner = (team, className) => {
-    const car = cars[team];
+    const racer = racers[team];
     const road = laneRoads[team];
-    car.classList.remove(className);
+    racer.classList.remove(className);
     road.classList.remove('race-running');
-    void car.offsetWidth;
-    car.classList.add(className);
+    void racer.offsetWidth;
+    racer.classList.add(className);
     road.classList.add('race-running');
     window.setTimeout(() => {
-      car.classList.remove(className);
+      racer.classList.remove(className);
       road.classList.remove('race-running');
     }, 1500);
   };
@@ -269,14 +269,13 @@ function finishRace() {
   $('#result-subtitle').textContent = tied ? `It's a tie at ${ranked[0].position} spaces!` : `${race.names[winner]} take the trophy!`;
   $('#podium').replaceChildren(...ranked.map((team, rank) => {
     const article = document.createElement('div'); article.className = 'podium-card';
-    const car = document.createElement('img'); car.className = 'podium-car'; car.src = teamColors[team.index].car; car.alt = '';
-    car.style.filter = team.index > 1 ? 'hue-rotate(260deg)' : '';
+    const pokemon = document.createElement('img'); pokemon.className = 'podium-pokemon'; pokemon.src = teamColors[team.index].pokemon; pokemon.alt = '';
     const info = document.createElement('div'); info.className = 'podium-info';
     const title = document.createElement('strong'); title.textContent = team.name;
     const distance = document.createElement('small'); distance.textContent = `${team.position} spaces · ${team.energy} energy left`;
     info.append(title, distance);
     const medal = document.createElement('span'); medal.className = 'podium-medal'; medal.textContent = rank === 0 && !tied ? '🥇' : tied && rank === 0 ? '🏁' : ['🥈', '🥉', '🏅'][Math.min(rank - 1, 2)];
-    article.append(car, info, medal); return article;
+    article.append(pokemon, info, medal); return article;
   }));
   showScreen('result');
   if (!tied) playTone('win');

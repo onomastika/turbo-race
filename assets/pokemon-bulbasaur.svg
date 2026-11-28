@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Bulbasaur">
+  <g stroke="#315b55" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#70aa77" d="M50 73q-1-22 13-32l-2-18q14 9 21 18 10-14 26-18l-7 24q17 14 8 36-3 16-22 18H65Q48 94 50 73Z"/>
+    <path fill="#67a6a0" d="M58 94q-24-5-32 12l-2 25q13 13 35 7l11-18 25 1 12 18q18 5 30-9l-4-25q-11-15-33-10Z"/>
+    <path fill="#4f8c88" d="M58 82q24-10 49 1l10 18q-31 11-65-1Z"/>
+    <path fill="#fff" d="M54 70q8-9 17-1v13q-9 5-17-2Zm34 0q9-8 17 1v13q-9 5-17-2Z"/><ellipse cx="64" cy="76" rx="3" ry="5" fill="#c44c72" stroke="none"/><ellipse cx="97" cy="76" rx="3" ry="5" fill="#c44c72" stroke="none"/>
+    <path fill="none" d="M73 91q7 6 13 0" stroke-width="3"/><path fill="#80bd62" d="m72 43 8-27 8 24 23-10-12 22 18 15-25-2-13 23-4-26-25-8Z"/><path fill="#91cc68" d="m80 41 8-25 3 27 23-13-15 22 17 15-25-3-9 24-3-27-23-7Z"/>
+    <path fill="#68aaa2" d="m38 118-15-6-1 14 14 9m81-15 15-6 2 14-15 9"/>
+  </g>
+</svg>

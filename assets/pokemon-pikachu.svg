@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Pikachu">
+  <g stroke="#68441c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#f6cd3f" d="m104 52 13-42 16 5 1 39q-12-8-30-2Zm-48 2L53 12l17-6 18 43q-17-4-32 5Z"/><path fill="#30221a" d="m120 13 13 4 1 25-12-5Zm-61 2 11-4 11 26-12 4Z"/>
+    <path fill="#f2c333" d="m111 96 37-20-7 24 12 14-46 5q-9 15-27 15-23 0-34-20l-17-5 11-12-7-19 32 8q19-14 36 10Z"/>
+    <path fill="#f1c637" d="m115 96 12 5-7 11-14-5Zm-75-7-8 6 2 9 13-2Z"/>
+    <path fill="#38271e" d="m66 73 4 12-7 3-5-12Zm28-1 7 3-4 13-7-2Z" stroke="none"/>
+    <ellipse cx="49" cy="99" rx="9" ry="7" fill="#ef735a" stroke="none"/><ellipse cx="104" cy="98" rx="9" ry="7" fill="#ef735a" stroke="none"/>
+    <path fill="none" d="M75 93q5 6 10 0m-6 7q-5 6-10 0m14 0q5 6 10 0" stroke-width="3"/>
+    <path fill="#f5ce44" d="m58 124-4 15 19 1 4-12m17-2 8 13 17-7-8-16"/>
+    <path fill="#f5ce44" d="m119 84 24-9-4 13 12 4-16 9"/>
+  </g>
+</svg>
