@@ -153,7 +153,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ae5700; outline-offs
 .result-subtitle { color: var(--ui-muted); font-size: clamp(19px,2vw,28px); overflow-wrap: anywhere; }
 .podium { max-width: 860px; gap: 14px; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .podium-card { display: flex; align-items: center; text-align: left; min-width: 0; gap: 13px; padding: 18px; background: #fff; border: 2px solid #bdcfe7; border-radius: 16px; box-shadow: 0 4px 0 #d9e4f2; }
-.podium-card:first-child { border-color: #c99024; background: #fff6d9; box-shadow: 0 4px 0 #e9c877; }
+.podium-card { border-top: 4px solid #c99024; }
 .podium-info strong { color: var(--ui-ink); font-size: clamp(16px,1.8vw,24px); white-space: normal; overflow: visible; overflow-wrap: anywhere; }
 .podium-info small { color: var(--ui-muted); font-size: 14px; }
 .podium-medal { font-size: 28px; flex: none; }
@@ -228,4 +228,16 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ae5700; outline-offs
     animation: none !important; transition: none !important;
   }
   .primary-button:hover,.answer-button:hover,.action-button:hover { transform: none !important; }
+}
+
+/* Give the existing animation envelope room, without altering sprites or animation rules. */
+.team-lane .lane-road { overflow: visible; }
+@media (min-width: 901px) and (max-height: 800px) {
+  .race-board.mode-actions #track-lanes[data-teams="4"] .track-lane { min-height: 90px; }
+  .race-board.mode-actions .track-meta { padding-top: 6px; }
+  .race-board.mode-actions .action-panel-heading { margin-bottom: 6px; }
+  .race-board.mode-actions .action-heading { grid-template-columns: auto minmax(0,1fr) auto; }
+  .race-board.mode-actions .action-cost { grid-column: auto; font-size: 12px; }
+  .race-board.mode-actions .action-icon { font-size: 26px; }
+  .race-board.mode-actions .action-heading strong { font-size: clamp(14px,1.3vw,19px); }
 }
