@@ -17,7 +17,7 @@
           "columns": 4,
           "fps": 6,
           "loop": true,
-          "available": false
+          "available": true
         },
         "run": {
           "src": "electric/run.webp",
@@ -25,7 +25,7 @@
           "columns": 4,
           "fps": 12,
           "loop": true,
-          "available": false
+          "available": true
         },
         "boost": {
           "src": "electric/boost.webp",
@@ -33,7 +33,7 @@
           "columns": 4,
           "fps": 16,
           "loop": true,
-          "available": false
+          "available": true
         },
         "jump": {
           "src": "electric/jump.webp",
@@ -42,7 +42,7 @@
           "fps": 12,
           "loop": false,
           "end": "idle",
-          "available": false
+          "available": true
         },
         "victory": {
           "src": "electric/victory.webp",
@@ -51,7 +51,7 @@
           "fps": 10,
           "loop": false,
           "end": "hold",
-          "available": false
+          "available": true
         },
         "hit": {
           "src": "electric/hit.webp",
@@ -60,7 +60,7 @@
           "fps": 10,
           "loop": false,
           "end": "idle",
-          "available": false
+          "available": true
         },
         "defeat": {
           "src": "electric/defeat.webp",
@@ -69,7 +69,7 @@
           "fps": 8,
           "loop": false,
           "end": "hold",
-          "available": false
+          "available": true
         }
       }
     },

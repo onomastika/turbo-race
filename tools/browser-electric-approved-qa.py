@@ -30,7 +30,7 @@ def main():
                 for n in (2,3,4):
                     ctx,page,errors=observe(browser,size)
                     try:
-                        qa.start(page,n);check(page,'idle');qa.answer(page,keyboard=True);qa.action(page,'Accelerate',[2]+[0]*(n-1));check(page,'run');layout=qa.verify_layout(page)
+                        qa.start(page,n);qa.answer(page,keyboard=True);check(page,'idle');layout=qa.verify_layout(page);qa.action(page,'Accelerate',[2]+[0]*(n-1));check(page,'run')
                         expect(page.locator('.race-monster.racer-art')).to_have_count(n);assert not errors,errors
                         shot=f'game-{size[0]}x{size[1]}-{n}.png';page.screenshot(path=str(out/shot));page.locator('#quit-button').click();expect(page.locator('#setup-screen')).to_be_visible();report['cases'].append({'viewport':size,'teams':n,'layout':layout,'screenshots':[shot],'status':'pass'})
                     finally:ctx.close()

@@ -61,7 +61,7 @@ def answer(page, correct=True, keyboard=False):
 
 def action(page, label, result_expected=None, roll=None, last=False, feedback=None):
     if roll is not None: page.evaluate('(value)=>{Math.random=()=>value}',roll)
-    page.locator('#action-grid button').filter(has_text=label).click()
+    page.locator('#action-grid button').filter(has=page.get_by_text(label, exact=True)).click()
     if result_expected is not None: assert positions(page)==result_expected, (label,positions(page),result_expected)
     if feedback: expect(page.locator('#action-feedback')).to_contain_text(feedback)
     if last: expect(page.locator('#result-screen')).to_be_visible()

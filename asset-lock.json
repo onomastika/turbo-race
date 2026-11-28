@@ -1,0 +1,146 @@
+{
+  "source_head": "6cbb3eb4bfc549ae505a0e69a3424fdc1e956b6e",
+  "approval": "owner approved all seven Electric clips in this chat; physical projector and in-game acceptance pending",
+  "files": {
+    "assets/racers/electric/boost.webp": {
+      "sha256": "5c08cc4f0ec952ede4682c3f46497b1315eab068ec9a7ff1ff653f9fe8fad097",
+      "bytes": 564612
+    },
+    "assets/racers/electric/defeat.webp": {
+      "sha256": "a9eb223d759a0fcc5015ad165bb6c4a018a19d82a8e987e240c4d365919308d7",
+      "bytes": 624010
+    },
+    "assets/racers/electric/hit.webp": {
+      "sha256": "b8d8c035d7dd06d6421ad9899bc2c838f84ea91a6d13e014c80e68db6b54d631",
+      "bytes": 396538
+    },
+    "assets/racers/electric/idle.webp": {
+      "sha256": "84b3c36ee0dad2000367cf1257b9bfd0558689f20d0743eac53c2c7494c0c61a",
+      "bytes": 342732
+    },
+    "assets/racers/electric/jump.webp": {
+      "sha256": "0576b86cdd42c49cf89d6fb1a642cb505f1ac88b4b2a773d71591dd1306ef558",
+      "bytes": 570716
+    },
+    "assets/racers/electric/poster.png": {
+      "sha256": "9119d1cc0a50241b23fbafb6bdf6997c3244f706c57813f303ac02f08f1d6308",
+      "bytes": 97779
+    },
+    "assets/racers/electric/run.webp": {
+      "sha256": "46227e5648f8da87d75b4a136aa8ca8f8597424a8cc9359b39136d2545acf427",
+      "bytes": 556178
+    },
+    "assets/racers/electric/victory.webp": {
+      "sha256": "818dd18c89b163e4cf143c03ced0410a41d8a9e8f2aab8efdda7ffd0446909b6",
+      "bytes": 765002
+    },
+    "assets/racers/fire/poster.png": {
+      "sha256": "eda01321d830cf591d553628a3b9af5e4803faa3109093209ec0504d88c23d3b",
+      "bytes": 139033
+    },
+    "assets/racers/nature/poster.png": {
+      "sha256": "6984aef300c1107ed7ea4647b261813f519326e3e9d2129df7ad8920ca60758c",
+      "bytes": 157351
+    },
+    "assets/racers/water/poster.png": {
+      "sha256": "f3cbccc9fdcd2e0a9395dc8c91e0f2cbac9b0c42af28f3142ccfc392bfde9e61",
+      "bytes": 138613
+    }
+  },
+  "clips": {
+    "idle": {
+      "frames": 6,
+      "fps": 6,
+      "size": [
+        1536,
+        768
+      ],
+      "minimum_margin": 29,
+      "sha256": "84b3c36ee0dad2000367cf1257b9bfd0558689f20d0743eac53c2c7494c0c61a",
+      "bytes": 342732,
+      "decoded_visible_rgba_matches_frames": true
+    },
+    "run": {
+      "frames": 8,
+      "fps": 12,
+      "size": [
+        1536,
+        768
+      ],
+      "minimum_margin": 35,
+      "sha256": "46227e5648f8da87d75b4a136aa8ca8f8597424a8cc9359b39136d2545acf427",
+      "bytes": 556178,
+      "decoded_visible_rgba_matches_frames": true
+    },
+    "boost": {
+      "frames": 8,
+      "fps": 16,
+      "size": [
+        1536,
+        768
+      ],
+      "minimum_margin": 31,
+      "sha256": "5c08cc4f0ec952ede4682c3f46497b1315eab068ec9a7ff1ff653f9fe8fad097",
+      "bytes": 564612,
+      "decoded_visible_rgba_matches_frames": true
+    },
+    "jump": {
+      "frames": 8,
+      "fps": 12,
+      "size": [
+        1536,
+        768
+      ],
+      "minimum_margin": 13,
+      "sha256": "0576b86cdd42c49cf89d6fb1a642cb505f1ac88b4b2a773d71591dd1306ef558",
+      "bytes": 570716,
+      "decoded_visible_rgba_matches_frames": true
+    },
+    "victory": {
+      "frames": 10,
+      "fps": 10,
+      "size": [
+        1536,
+        1152
+      ],
+      "minimum_margin": 12,
+      "sha256": "818dd18c89b163e4cf143c03ced0410a41d8a9e8f2aab8efdda7ffd0446909b6",
+      "bytes": 765002,
+      "decoded_visible_rgba_matches_frames": true
+    },
+    "hit": {
+      "frames": 6,
+      "fps": 10,
+      "size": [
+        1536,
+        768
+      ],
+      "minimum_margin": 21,
+      "sha256": "b8d8c035d7dd06d6421ad9899bc2c838f84ea91a6d13e014c80e68db6b54d631",
+      "bytes": 396538,
+      "decoded_visible_rgba_matches_frames": true
+    },
+    "defeat": {
+      "frames": 8,
+      "fps": 8,
+      "size": [
+        1536,
+        768
+      ],
+      "minimum_margin": 18,
+      "sha256": "a9eb223d759a0fcc5015ad165bb6c4a018a19d82a8e987e240c4d365919308d7",
+      "bytes": 624010,
+      "decoded_visible_rgba_matches_frames": true
+    }
+  },
+  "fire_source": {
+    "grid_sha256": "445bada2a77bf2f831f2ca48174283fc3fd430ec29e32da73849789e36e5fc95",
+    "native_crop_sha256": "673e6a0e087a842ad9178dfdaeaff6f04d5ec30fea2c1bacb8a990fe8a82e586",
+    "quadrant": [
+      627,
+      0,
+      1254,
+      627
+    ]
+  }
+}
