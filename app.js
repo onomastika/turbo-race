@@ -1,5 +1,7 @@
 import { PACKS, createRace, answerQuestion, availableActions, takeAction } from './game.js?v=pokemon-racers-2';
 
+import { AnimationClock, RacerAnimator, animationPlan, resultPlan, loadRacerArt } from './racer-animation.js?v=animation-v1-2';
+
 const $ = (selector) => document.querySelector(selector);
 const screens = { setup: $('#setup-screen'), race: $('#race-screen'), result: $('#result-screen') };
 const topicSelect = $('#topic-select');
@@ -24,6 +26,62 @@ let race = null;
 let soundEnabled = true;
 let audioContext;
 let laneRoads = [];
+let racerArt = null;
+let activeArt = null;
+let laneAnimators = [];
+let podiumAnimators = [];
+let animationClock = null;
+let generation = 0;
+const pendingTimers = new Set();
+
+function schedule(callback, ms) {
+  const current = generation;
+  const timer = window.setTimeout(() => {
+    pendingTimers.delete(timer);
+    if (generation === current) callback();
+  }, ms);
+  pendingTimers.add(timer);
+}
+function invalidateRaceTimers() {
+  generation++;
+  for (const timer of pendingTimers) clearTimeout(timer);
+  pendingTimers.clear();
+}
+function clearAnimators(players) {
+  players.forEach(player => player?.destroy());
+  players.length = 0;
+}
+function setLaneVisibility(visible) {
+  laneAnimators.forEach(player => player?.setVisible(visible));
+}
+function mountRacer(element, index, label, players, className) {
+  if (!activeArt) return element;
+  const wrapper = document.createElement('div');
+  wrapper.className = className + ' racer-art';
+  wrapper.setAttribute('role', 'img');
+  wrapper.setAttribute('aria-label', label);
+  const player = new RacerAnimator(wrapper, activeArt.racers[index], activeArt.url, animationClock);
+  players[index] = player;
+  return wrapper;
+}
+
+// Load and decode all approved fallback images without delaying game startup.
+// In an incomplete draft, preserve the existing UI rather than display broken images.
+loadRacerArt().then(art => {
+  if (!art) return;
+  racerArt = art;
+  const names = ['Electric Crew', 'Fire Crew', 'Nature Crew', 'Water Crew'];
+  teamColors.forEach((team, index) => {
+    if (teamNameDrafts[index] === team.name) teamNameDrafts[index] = names[index];
+    team.name = names[index];
+  });
+  if (!screens.setup.classList.contains('hidden')) renderTeamFields();
+  document.querySelectorAll('.hero-pokemon').forEach((img, i) => {
+    if (!art.racers[i]) return;
+    img.src = new URL(art.racers[i].poster, art.url).href;
+    img.classList.add('racer-art-hero');
+  });
+}).catch(() => {});
 
 function renderTeamFields() {
   const fields = $('#team-fields');
@@ -48,10 +106,13 @@ function makeTrackLane(team, index) {
   lane.innerHTML = `<div class="lane-label"><span class="lane-dot"></span><span class="lane-name"></span><span class="shield-badge hidden" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill"></div><img class="race-monster" alt="Pokémon racer" /></div><div class="lane-score"><div class="position-readout"><strong>0</strong><small>/ <span>${race.length}</span></small></div><span class="energy-readout" title="Action energy">⚡ <b>0</b></span></div>`;
   lane.querySelector('.lane-name').textContent = team;
   const racer = lane.querySelector('.race-monster'); racer.src = teamColors[index].pokemon; racer.alt = `${team} Pokémon racer`;
+  const mounted = mountRacer(racer, index, team + ' elemental racer', laneAnimators, 'race-monster');
+  if (mounted !== racer) racer.replaceWith(mounted);
   $('#track-lanes').append(lane);
 }
 
 function renderTrackLanes() {
+  clearAnimators(laneAnimators);
   const container = $('#track-lanes'); container.replaceChildren();
   race.names.forEach(makeTrackLane);
   laneNames = [...container.querySelectorAll('.lane-name')];
@@ -68,6 +129,17 @@ function renderTrackLanes() {
 renderTeamFields();
 
 function showScreen(name) {
+  if (name !== 'race') {
+    invalidateRaceTimers();
+    clearAnimators(laneAnimators);
+  }
+  if (name !== 'result') clearAnimators(podiumAnimators);
+  if (name === 'setup') {
+    animationClock?.destroy();
+    animationClock = null;
+    activeArt = null;
+    renderTeamFields();
+  }
   Object.entries(screens).forEach(([key, screen]) => screen.classList.toggle('hidden', key !== name));
   if (name !== 'race') {
     document.body.classList.remove('projector-mode');
@@ -103,7 +175,7 @@ function updateTrack() {
     const percent = Math.min(100, race.positions[team] / race.length * 100);
     progress[team].style.width = `${percent}%`;
     progress[team].style.backgroundColor = teamColors[team].color;
-    racers[team].style.left = `min(calc(${percent}% - 1px), calc(100% - var(--racer-width)))`;
+    racers[team].style.left = `max(0px, min(calc(${percent}% - 1px), calc(100% - var(--racer-width))))`;
   });
   const round = Math.floor(race.currentQuestion / race.names.length) + 1;
   $('#round-label').textContent = `ROUND ${Math.min(round, race.rounds)} OF ${race.rounds}`;
@@ -116,6 +188,7 @@ function updateTrack() {
 }
 
 function renderQuestion() {
+  setLaneVisibility(false);
   if (race.winner !== null || race.currentQuestion >= race.questions.length) return finishRace();
   const question = race.questions[race.currentQuestion];
   $('#race-board').classList.add('mode-question');
@@ -146,6 +219,7 @@ function renderQuestion() {
 }
 
 function chooseAnswer(index, selectedButton) {
+  if (!race || race.answered || screens.race.classList.contains('hidden')) return;
   const result = answerQuestion(race, index);
   [...$('#answer-grid').children].forEach((button, i) => {
     button.disabled = true;
@@ -164,10 +238,11 @@ function chooseAnswer(index, selectedButton) {
     playTone('wrong');
   }
   updateTrack();
-  window.setTimeout(renderActions, 500);
+  schedule(renderActions, 500);
 }
 
 function renderActions() {
+  setLaneVisibility(true);
   $('#race-board').classList.remove('mode-question');
   $('#race-board').classList.add('mode-actions');
   $('#race-stage-turn').classList.remove('hidden');
@@ -221,7 +296,25 @@ function actionMessage(result) {
   return `${team} sent an oil slick. ${race.names[result.opponent]} slide back 2 spaces.`;
 }
 
-function animateAction(result) {
+function animateAction(result, before) {
+  if (activeArt) {
+    for (const plan of animationPlan(result, before)) {
+      const player = laneAnimators[plan.team];
+      if (!player) continue;
+      player.play(plan.clip, { durationMs: plan.durationMs || null, restart: true });
+      const road = laneRoads[plan.team];
+      if (plan.delta !== 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        road.classList.add('race-running');
+        schedule(() => road.classList.remove('race-running'), plan.durationMs);
+      }
+      if (plan.effect === 'shield') {
+        const badge = shields[plan.team];
+        badge.classList.add('racer-shield-confirmed');
+        schedule(() => badge.classList.remove('racer-shield-confirmed'), 600);
+      }
+    }
+    return;
+  }
   const runner = (team, className) => {
     const racer = racers[team];
     const road = laneRoads[team];
@@ -230,7 +323,7 @@ function animateAction(result) {
     void racer.offsetWidth;
     racer.classList.add(className);
     road.classList.add('race-running');
-    window.setTimeout(() => {
+    schedule(() => {
       racer.classList.remove(className);
       road.classList.remove('race-running');
     }, 1500);
@@ -241,12 +334,14 @@ function animateAction(result) {
   if (result.action === 'oil' && !result.blocked) runner(result.opponent, 'action-slip');
   if (result.action === 'oil' && result.blocked) shields[result.opponent].classList.add('shield-flash');
   if (result.action === 'shield') shields[result.team].classList.add('shield-flash');
-  window.setTimeout(() => shields.forEach((badge) => badge.classList.remove('shield-flash')), 900);
+  schedule(() => shields.forEach((badge) => badge.classList.remove('shield-flash')), 900);
 }
 
 function chooseAction(actionId) {
+  if (!race?.pendingAnswer || screens.race.classList.contains('hidden')) return;
+  const before = [...race.positions];
   const result = takeAction(race, actionId, Math.random, oilTargetFor(race.pendingAnswer.team));
-  animateAction(result);
+  animateAction(result, before);
   $('#action-feedback').textContent = actionMessage(result);
   $('#action-feedback').className = `action-feedback${actionId === 'redline' ? ' action-feedback-risk' : ''}`;
   [...$('#action-grid').children].forEach((button) => { button.disabled = true; });
@@ -255,13 +350,15 @@ function chooseAction(actionId) {
   updateTrack();
   $('#active-energy').textContent = race.energy[result.team];
   if (race.winner !== null || race.currentQuestion >= race.questions.length) {
-    window.setTimeout(finishRace, 900);
+    schedule(finishRace, 900);
   } else {
-    window.setTimeout(renderQuestion, 1400);
+    schedule(renderQuestion, 1400);
   }
 }
 
 function finishRace() {
+  clearAnimators(podiumAnimators);
+  const plans = resultPlan(race.positions, race.winner);
   const winner = race.winner;
   const ranked = race.names.map((name, index) => ({ name, position: race.positions[index], energy: race.energy[index], index })).sort((a, b) => b.position - a.position);
   const tied = winner === -1 || winner === null;
@@ -275,13 +372,21 @@ function finishRace() {
     const distance = document.createElement('small'); distance.textContent = `${team.position} spaces · ${team.energy} energy left`;
     info.append(title, distance);
     const medal = document.createElement('span'); medal.className = 'podium-medal'; medal.textContent = rank === 0 && !tied ? '🥇' : tied && rank === 0 ? '🏁' : ['🥈', '🥉', '🏅'][Math.min(rank - 1, 2)];
-    article.append(pokemon, info, medal); return article;
+    const racer = mountRacer(pokemon, team.index, team.name + ' elemental racer', podiumAnimators, 'podium-pokemon');
+    podiumAnimators[team.index]?.play(plans[team.index].clip, { restart: true });
+    article.append(racer, info, medal); return article;
   }));
   showScreen('result');
   if (!tied) playTone('win');
 }
 
 function startRace() {
+  invalidateRaceTimers();
+  clearAnimators(laneAnimators);
+  clearAnimators(podiumAnimators);
+  animationClock?.destroy();
+  activeArt = racerArt;
+  animationClock = activeArt ? new AnimationClock() : null;
   const names = teamInputs.map((input, index) => input.value.trim() || `Team ${index + 1}`);
   try { race = createRace({ names, length: selectedLength, pack: PACKS[topicSelect.value] }); }
   catch (error) { $('#hero-title').setAttribute('aria-label', error.message); return; }
