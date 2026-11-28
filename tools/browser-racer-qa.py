@@ -75,7 +75,7 @@ def start(page,n):
     expect(page.locator('.track-lane')).to_have_count(n)
     assert positions(page)==[0]*n
 
-def make_page(browser,base,viewport,fixture=False,reduced=False,missing=False,slow=False):
+def make_page(browser,base,viewport,fixture=False,reduced=False,missing=False,slow=False,missing_poster=False):
     ctx=browser.new_context(viewport={'width':viewport[0],'height':viewport[1]},reduced_motion='reduce' if reduced else 'no-preference')
     page=ctx.new_page(); errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
@@ -92,6 +92,8 @@ def make_page(browser,base,viewport,fixture=False,reduced=False,missing=False,sl
                 mime,body=files[path];return route.fulfill(content_type=mime,body=body)
             route.continue_()
         page.route('**/assets/racers/**',handle)
+    if missing_poster:
+        page.route('**/assets/racers/electric/poster.png',lambda route:route.fulfill(status=404,body='intentional poster fallback QA'))
     page.goto(base,wait_until='networkidle')
     if fixture: expect(page.locator('#team-1')).to_have_value('Electric Crew')
     page.locator('#sound-toggle').click()
@@ -174,12 +176,12 @@ def run(browser,base,out):
         assert not errors,errors
         report['scenarios'].append({'name':'404 run atlas, reduced motion, slow run response, unblocked oil','status':'pass'})
     finally: ctx.close()
-    ctx,page,errors=make_page(browser,base,(1280,720))
+    ctx,page,errors=make_page(browser,base,(1280,720),missing_poster=True)
     try:
         start(page,2);answer(page);action(page,'Accelerate',[2,0])
         expect(page.locator('.race-monster.racer-art')).to_have_count(0)
         assert not errors,errors
-        report['scenarios'].append({'name':'real incomplete branch, missing poster fallback','status':'pass'})
+        report['scenarios'].append({'name':'explicit missing poster fallback (also valid after real asset import)','status':'pass'})
     finally: ctx.close()
     return report
 
