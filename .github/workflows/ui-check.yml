@@ -7,7 +7,11 @@ permissions:
 jobs:
   classroom-ui:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,9 +22,10 @@ jobs:
       - name: Install browser test tools
         run: |
           npm install --no-save --package-lock=false playwright@1.57.0
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps ${{ matrix.engine }}
       - name: Classroom browser checks
         env:
+          UI_ENGINE: ${{ matrix.engine }}
           UI_SCREENSHOTS: /tmp/turbo-ui-screens
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/turbo-http.log 2>&1 &
@@ -30,6 +35,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: night-circuit-screens
+          name: classroom-compat-${{ matrix.engine }}
           path: /tmp/turbo-ui-screens
           if-no-files-found: ignore

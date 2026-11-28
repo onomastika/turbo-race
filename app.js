@@ -1,4 +1,4 @@
-import { PACKS, createRace, answerQuestion, availableActions, takeAction } from './game.js?v=pokemon-racers-2';
+import { PACKS, createRace, answerQuestion, availableActions, takeAction } from './game.js?v=classroom-compat-3';
 
 const $ = (selector) => document.querySelector(selector);
 const screens = { setup: $('#setup-screen'), race: $('#race-screen'), result: $('#result-screen') };
@@ -66,6 +66,7 @@ function renderTrackLanes() {
 }
 
 renderTeamFields();
+$('#compat-message').classList.add('hidden');
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, screen]) => screen.classList.toggle('hidden', key !== name));
@@ -73,13 +74,13 @@ function showScreen(name) {
     document.body.classList.remove('projector-mode');
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   }
-  if (name === 'race') $('#question-prompt').focus?.({ preventScroll: true });
+  if (name === 'race') $('#question-prompt').focus({ preventScroll: true });
 }
 
 function playTone(type) {
   if (!soundEnabled) return;
   try {
-    audioContext ??= new AudioContext();
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
     const oscillator = audioContext.createOscillator();
     const gain = audioContext.createGain();
     oscillator.type = 'sine';
@@ -108,7 +109,7 @@ function updateTrack() {
   const round = Math.floor(race.currentQuestion / race.names.length) + 1;
   $('#round-label').textContent = `ROUND ${Math.min(round, race.rounds)} OF ${race.rounds}`;
   const actionTurnFinished = $('#race-board').classList.contains('mode-actions') && !race.pendingAnswer;
-  const activeTeam = race.pendingAnswer?.team ?? (actionTurnFinished ? (race.currentQuestion - 1 + race.names.length) % race.names.length : race.currentQuestion % race.names.length);
+  const activeTeam = race.pendingAnswer ? race.pendingAnswer.team : (actionTurnFinished ? (race.currentQuestion - 1 + race.names.length) % race.names.length : race.currentQuestion % race.names.length);
   $('#streak-value').textContent = race.streaks[activeTeam];
   $('#active-energy').textContent = race.energy[activeTeam];
   $('#race-stage-turn-name').textContent = `${race.names[activeTeam].toLocaleUpperCase()} · CHOOSE A MOVE`;
@@ -293,7 +294,8 @@ $('.length-buttons').addEventListener('click', (event) => {
   const button = event.target.closest('[data-length]');
   if (!button) return;
   selectedLength = Number(button.dataset.length);
-  $('.length-button.selected')?.classList.remove('selected');
+  const selected = $('.length-button.selected');
+  if (selected) selected.classList.remove('selected');
   button.classList.add('selected');
 });
 $('.player-count-buttons').addEventListener('click', (event) => {
@@ -340,5 +342,5 @@ document.addEventListener('keydown', (event) => {
   if (screens.race.classList.contains('hidden') || event.altKey || event.ctrlKey || event.metaKey || !$('#action-panel').classList.contains('hidden')) return;
   const key = event.key.toLowerCase();
   const index = ['a', 'b', 'c', 'd'].indexOf(key);
-  if (index >= 0) $('#answer-grid').children[index]?.click();
+  if (index >= 0 && $('#answer-grid').children[index]) $('#answer-grid').children[index].click();
 });
