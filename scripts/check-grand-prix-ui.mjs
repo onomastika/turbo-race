@@ -36,8 +36,8 @@ async function bounds(page, selector, label, withinViewport = false) {
   }
 }
 async function noOverflow(page) {
-  const overflow = await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth+1);
-  assert(!overflow,'Horizontal document overflow');
+  const overflow = await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,culprits:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(e).display!=='none').slice(0,8).map(e=>[e.className,e.getBoundingClientRect().right])}));
+  assert(overflow.scroll<=overflow.width+1,'Horizontal document overflow: '+JSON.stringify(overflow));
 }
 async function animations(page) {
   return page.locator('.race-monster').evaluateAll((es, props)=>es.map(e=>{
@@ -45,7 +45,7 @@ async function animations(page) {
     return Object.fromEntries(props.map(k=>[k,s[k]]));
   }),properties);
 }
-async function answer(page, first=false) {
+async function answer(page, first=false, virtualTime=false) {
   if (first) await page.keyboard.press('a');
   else {
     const prompt=await page.locator('#question-prompt').textContent();
@@ -53,6 +53,7 @@ async function answer(page, first=false) {
     assert(q, 'Unknown question: '+prompt);
     await page.locator('.answer-button').filter({has:page.getByText(q.answers[q.correct],{exact:true})}).click();
   }
+  if (virtualTime) await page.clock.runFor(550);
   await page.locator('#action-panel').waitFor({state:'visible'});
 }
 try {
@@ -86,12 +87,14 @@ try {
     await original.close();
     if(vp.width===1920) {
       // Exercise the actual browser loop through a finish, not a fabricated result screen.
+      await page.clock.install();
       let turns=0;
       while(await page.locator('#race-screen').isVisible() && turns++<30) {
         await page.getByRole('button',{name:/Accelerate, costs/}).click();
+        await page.clock.runFor(1500);
         await page.waitForFunction(()=>!document.querySelector('#result-screen').classList.contains('hidden') || document.querySelector('#race-board').classList.contains('mode-question'));
         if(await page.locator('#result-screen').isVisible()) break;
-        await answer(page);
+        await answer(page,false,true);
       }
       assert(await page.locator('#result-screen').isVisible(),'Race did not finish');
       assert.equal(await page.locator('.podium-card').count(),4);
