@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { PACKS } from '../game.js';
 
@@ -11,6 +12,11 @@ const viewports = [
   { width: 390, height: 844, projector: false },
   { width: 320, height: 568, projector: false },
 ];
+const capture = async (page, name) => {
+  if (!process.env.UI_SCREENSHOTS) return;
+  await mkdir(process.env.UI_SCREENSHOTS,{recursive:true});
+  await page.screenshot({path:process.env.UI_SCREENSHOTS+'/'+name+'.png',animations:'disabled'});
+};
 const properties = ['width','height','animationName','animationDuration','animationDelay','transformOrigin','objectFit','filter'];
 async function start(page, vp) {
   await page.addInitScript(() => { Math.random = () => 0.25; });
@@ -68,17 +74,28 @@ try {
     await bounds(page,'#team-fields input','setup input');
     await bounds(page,'#start-button','start');
     await noOverflow(page);
+    if(vp.width===1920) await capture(page,'01-setup');
     await start(page,vp);
     await page.locator('.answer-button').first().waitFor();
     await bounds(page,'.answer-button','answer',vp.projector);
     await bounds(page,'#question-prompt','question',vp.projector);
+    if(vp.width===1920) await capture(page,'02-question');
     await answer(page,true);
     assert.equal(await page.locator('.track-lane').count(),4);
     assert.equal(await page.locator('.action-button').count(),5);
+    const iconUrls=await page.locator('.action-icon').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]));
+    assert.equal(new Set(iconUrls).size,5,'Custom icons must be distinct');
+    assert(iconUrls.every(url=>url?.includes('/assets/ui-night/')),'Missing custom action icon');
+    for(const url of iconUrls) {
+      const response=await page.request.get(url);
+      assert(response.ok() && (await response.text()).includes('<svg'),'Invalid SVG icon: '+url);
+    }
+    await page.waitForTimeout(330);
     await bounds(page,'.track-lane','lane',vp.projector);
     await bounds(page,'.action-button','action',vp.projector);
     await noOverflow(page);
     assert(await page.locator('.race-monster').evaluateAll(es=>es.every(e=>e.complete&&e.naturalWidth>0)), 'Racer asset failed');
+    await capture(page,'03-arena-'+vp.width+'x'+vp.height);
     const original=await context.newPage();
     await original.route('**/ui-grand-prix.css*', route=>route.abort());
     await start(original,vp);
@@ -99,6 +116,7 @@ try {
       assert(await page.locator('#result-screen').isVisible(),'Race did not finish');
       assert.equal(await page.locator('.podium-card').count(),4);
       await bounds(page,'.podium-card','result card');
+      await capture(page,'04-results');
       await page.locator('#play-again-button').click();
       assert(await page.locator('#question-card').isVisible(),'Replay did not start');
     }
@@ -109,6 +127,12 @@ try {
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   const page=await context.newPage(); await page.goto(base);
   assert.equal(await page.locator('#start-button').evaluate(e=>getComputedStyle(e).transitionProperty),'none');
+  await page.locator('#start-button').click();
+  assert.equal(await page.locator('.answer-button').first().evaluate(e=>getComputedStyle(e).animationName),'none');
+  await answer(page,true);
+  assert.equal(await page.locator('.action-button').first().evaluate(e=>getComputedStyle(e).animationName),'none');
+  assert.equal(await page.locator('.energy-total').evaluate(e=>getComputedStyle(e).animationName),'none');
+  await capture(page,'05-two-team-mobile');
   await context.close();
   console.log('PASS reduced motion');
 } finally { await browser.close(); }

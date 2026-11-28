@@ -250,3 +250,157 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ae5700; outline-offs
   .race-board.mode-actions .action-button { min-height: 96px; }
   .race-board.mode-actions .action-feedback { min-height: 1.35em; }
 }
+
+/* Arcade 2.0 — NIGHT CIRCUIT. Interface only; racer assets, sizing, transforms,
+   animation classes, keyframes, and game engine remain in their original layer. */
+:root{
+  --ui-ink:#f3f7ff;--ui-muted:#b8c9e6;--ui-accent:#74eaff;--ui-dark:#102343;
+  --ui-shadow:0 16px 40px #02071580;--ui-gold:#ffdb76;
+  --arcade-bg:#080f23;--arcade-panel:#142440;--arcade-line:#375376;
+}
+body{background:radial-gradient(ellipse at 8% 5%,#1d3666 0%,transparent 48%),radial-gradient(ellipse at 100% 8%,#342249 0%,transparent 46%),var(--arcade-bg);color:var(--ui-ink)}
+.topbar{border-color:#405775}.brand{color:#f4f7ff}.brand-race{color:#74eaff}.classroom-tag,.footer{color:#b8c9e6}
+.footer{border-color:#405775}.icon-button{background:#15294a;color:#e7f4ff;border-color:#45678d}
+.eyebrow,.step-label,.field-label{color:#b8c9e6}.sparkle{color:#ffdc75}
+.hero-copy h1{color:#f6f9ff;text-shadow:0 5px 0 #070e20}.hero-copy h1 span{color:#74eaff;text-shadow:0 0 25px #31c8ff30}
+.hero-text{color:#d1e0f8}.hero-facts>span{background:#132745;color:#e1eeff;border-color:#41618b}
+.setup-card{background:linear-gradient(145deg,#233b60,#111f39 65%);border:1px solid #47628a;border-top:4px solid #74eaff;box-shadow:0 16px 50px #0007,0 0 40px #2696ff18}
+.card-heading h2{color:#fff}.mini-trophy,.result-badge{font-size:0;background:transparent url('assets/ui-night/trophy.svg') center/contain no-repeat;border:0;box-shadow:none;transform:none}
+.mini-trophy{width:64px;height:64px}.card-note{color:#b8c9e6}
+.select-wrap,.team-input{background:#0e1b32;border-color:#45618a;color:#b8c9e6}.select-wrap select,.team-input input{color:#f0f5ff}.select-wrap option{background:#152441;color:#fff}
+.player-count-button,.length-button{background:#172d4c;border-color:#45618a;color:#dbe8ff}
+.player-count-button.selected,.length-button.selected{background:#75eaff;color:#092238;border-color:#75eaff;box-shadow:0 0 18px #74eaff25}
+.primary-button{background:linear-gradient(120deg,#9ef5ff,#48d4f9);color:#092238;box-shadow:0 5px 0 #1d739c,0 0 24px #4ddcff25}
+.primary-button:hover{box-shadow:0 7px 0 #1d739c,0 0 30px #4ddcff55}.primary-button:active{box-shadow:0 2px 0 #1d739c}
+button:focus-visible,a:focus-visible,.answer-button:focus-visible,.action-button:focus-visible{outline:3px solid #fff19a;outline-offset:3px}
+.select-wrap:focus-within,.team-input:focus-within{outline-color:#74eaff}
+.track-art{background:linear-gradient(180deg,transparent,#15335680);border-radius:30px 30px 0 0}.cloud{background:#a5bfe7;opacity:.3}.hill-back{background:#294d62}.hill-front{background:#24536a}.road{background:#142743;border-top-color:#62d7ef}
+.race-screen,.projector-mode .race-screen{background:radial-gradient(ellipse at 50% 0%,#233c67 0%,transparent 60%),#080f23}
+.race-tools .text-button,.projector-mode .race-tools .text-button{color:#e0ecff;background:#142844;border-color:#48658e}.race-tools .text-button:hover{background:#25466d;color:white}
+.race-stage-turn,.turn-indicator{background:linear-gradient(110deg,#203d63,#152745);color:#f6f9ff;border:1px solid #4b6b96;box-shadow:inset 0 1px #ffffff13,0 4px 14px #02071640}
+.race-stage-turn .turn-dot,.turn-indicator .turn-dot{box-shadow:0 0 10px currentColor}
+.race-board,.projector-mode .race-board{background:#101e35;border-color:#3a5379;box-shadow:0 16px 50px #0007;border-radius:24px}
+.race-board.mode-question .question-card,.projector-mode .race-board.mode-question .question-card{background:radial-gradient(ellipse at 88% 8%,#29476c 0%,transparent 55%),linear-gradient(150deg,#182e50,#111e36);position:relative;isolation:isolate}
+.question-card:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(132deg,transparent 0 78px,#7fbaff09 79px 80px,transparent 81px 160px);mask-image:linear-gradient(90deg,transparent,#000)}
+.question-count{color:#bad4f8}.question-instruction{color:#b8d0f2}.question-prompt,.projector-mode .question-prompt{color:#fff;text-shadow:0 3px #09152c;letter-spacing:-.02em}
+.question-bubble{background:linear-gradient(145deg,#8ef3ff,#399fdc);color:#102b49;box-shadow:0 5px 0 #125888,0 0 25px #66dfff30;border:2px solid #adf4ff}
+.answer-button,.projector-mode .answer-button{background:linear-gradient(145deg,#223c60,#172b49);border:2px solid #53759d;box-shadow:0 5px 0 #0a162c;color:#f5f9ff}
+.answer-letter{background:#70ddf8;color:#0b2741;box-shadow:inset 0 1px #fff9}
+.answer-button:hover:not(:disabled){background:#2b5279;border-color:#8aeaff;color:#fff;box-shadow:0 5px 0 #0a162c,0 0 20px #51d2ff30}
+.answer-button.correct{background:#174a3e;border-color:#7df8be;color:#ecfff5;box-shadow:0 5px 0 #092b22}.answer-button.correct .answer-letter{background:#7df8be;color:#073a2a}
+.answer-button.incorrect{background:#542b42;border-color:#ff9aab;color:#fff0f3;box-shadow:0 5px 0 #311426}.answer-button.incorrect .answer-letter{background:#ff9aab;color:#47142d}
+.answer-feedback,.projector-mode .answer-feedback{color:#8cf8c4}.answer-feedback.wrong{color:#ffb0bb}
+.race-board.mode-actions .race-track-card,.projector-mode .race-board.mode-actions .race-track-card{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 20%,#29476c 0%,transparent 66%),linear-gradient(135deg,#122341,#0d1b32);border-radius:23px 23px 0 0}
+.race-track-card:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;background:repeating-linear-gradient(0deg,transparent 0 31px,#8fc6ff0b 32px),repeating-linear-gradient(90deg,transparent 0 63px,#8fc6ff0b 64px);mask-image:linear-gradient(#000,transparent 88%)}
+.track-lanes{padding-top:34px}
+.race-board.mode-actions .track-lane{position:relative;isolation:isolate;min-width:0}
+.lane-label,.team-lane .lane-name{color:#edf5ff;text-shadow:0 2px #0b172e}
+.lane-label{padding-left:8px;border-left:3px solid var(--team-color);border-radius:2px}
+.lane-dot{box-shadow:0 0 0 3px #ffffff2a,0 0 14px var(--team-color)}
+.lane-road{background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),#b5d5fa21 calc(12.5% - 1px) 12.5%),linear-gradient(180deg,#263e58,#14253b 48%,#14253b 51%,#233951);border:2px solid #6883a0;border-radius:10px;box-shadow:inset 0 4px 0 #ffffff13,inset 0 -4px 0 #0003,0 5px 0 #081326}
+.lane-road:after{border:0;top:50%;height:2px;background:repeating-linear-gradient(90deg,#b8d4f37a 0 14px,transparent 14px 26px);z-index:0}
+.team-lane .lane-road{border-color:color-mix(in srgb,var(--team-color) 58%,#5e7895)}
+.team-lane .progress-fill{opacity:.43;background-image:linear-gradient(90deg,transparent,#ffffff40);box-shadow:0 0 14px var(--team-color)}
+.position-readout strong,.lane-score strong{color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px #0a1327}
+.position-readout small{color:#b9cdec}.energy-readout,.energy-readout b,.race-board.mode-actions .energy-readout,.race-board.mode-actions .energy-readout b{color:#ffdf82;background:#3b3025;border-color:#aa8546;box-shadow:none}
+.finish-banner,.race-board.mode-actions .finish-banner{color:#e7f3ff;letter-spacing:.09em;font-size:12px}
+.race-board.mode-actions .finish-banner img{width:30px;height:30px}
+.track-meta,.race-board.mode-actions .track-meta{border-color:#435f82;color:#bcd3ed}.track-tip,.streak-inline,.streak-inline small,.streak-inline b{color:#c5d8f2}
+.race-board.mode-actions #action-panel{background:linear-gradient(180deg,#1a2e4c,#101e35);border-color:#435f82}
+.action-panel-heading h3{color:#f4f8ff}.energy-total,.energy-total b{background:#ffdb76;color:#3a2507}
+.race-board.mode-actions .action-button{--move:#74eaff;--move-soft:#1c3b54;position:relative;isolation:isolate;background:linear-gradient(155deg,var(--move-soft),#14233d 74%);color:#f4f8ff;border:1px solid color-mix(in srgb,var(--move) 57%,#465b77);border-top:3px solid var(--move);box-shadow:0 5px 0 #071225,0 0 15px #0003;overflow:hidden;text-align:left;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.action-button[aria-label^="Accelerate,"]{--move:#7bf5ff!important;--move-soft:#16425a!important;--move-icon:url('assets/ui-night/accelerate.svg')}
+.action-button[aria-label^="Nitro,"]{--move:#ffe16c!important;--move-soft:#493927!important;--move-icon:url('assets/ui-night/nitro.svg')}
+.action-button[aria-label^="Redline,"]{--move:#ff9bc8!important;--move-soft:#492940!important;--move-icon:url('assets/ui-night/redline.svg')}
+.action-button[aria-label^="Oil slick,"]{--move:#c5b6ff!important;--move-soft:#332b57!important;--move-icon:url('assets/ui-night/oil.svg')}
+.action-button[aria-label^="Shield,"]{--move:#7fffc1!important;--move-soft:#1b493e!important;--move-icon:url('assets/ui-night/shield.svg')}
+.action-button:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(125deg,transparent 40%,#ffffff10 46%,transparent 54%);transform:translateX(-110%);transition:transform .65s ease}
+.race-board.mode-actions .action-button:hover:not(:disabled){background:linear-gradient(155deg,var(--move-soft),#1d3453);border-color:var(--move);box-shadow:0 5px 0 #071225,0 0 20px color-mix(in srgb,var(--move) 25%,transparent);transform:translateY(-3px)}
+.action-button:hover:not(:disabled):before{transform:translateX(110%)}
+.race-board.mode-actions .action-button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #071225}
+.race-board.mode-actions .action-heading{grid-template-columns:auto minmax(0,1fr);gap:4px 9px}
+.race-board.mode-actions .action-icon{font-size:0;display:block;flex:none;width:clamp(46px,4.1vw,74px);height:clamp(46px,4.1vw,74px);background:var(--move-icon) center/contain no-repeat;filter:none;grid-row:span 2}
+.race-board.mode-actions .action-heading strong{color:#f6f9ff;font-size:clamp(16px,1.6vw,26px);font-weight:800}
+.race-board.mode-actions .action-cost{grid-column:2;grid-row:auto;align-self:start;background:#ffdf85;color:#392706;font-weight:900;justify-self:start;padding:4px 8px;border-radius:7px}
+.race-board.mode-actions .action-detail{color:#d3e1f5;font-weight:600;line-height:1.25}
+.race-board.mode-actions .action-target{color:#eadcff;margin-left:0}
+.race-board.mode-actions .risk-label{color:#ffb8d6;font-weight:900}
+.race-board.mode-actions .action-button:disabled{background:#17243a;border-color:#536481;border-top-color:#66778e;border-style:solid;box-shadow:none;color:#a0aec5}
+.race-board.mode-actions .action-button:disabled .action-icon{opacity:.53}
+.race-board.mode-actions .action-button:disabled .action-heading strong,.race-board.mode-actions .action-button:disabled .action-detail,.race-board.mode-actions .action-button:disabled .action-target,.race-board.mode-actions .action-button:disabled .risk-label{color:#aebdd4}
+.race-board.mode-actions .action-button:disabled .action-cost{background:#5a4d35;color:#ffdf99}
+.race-board.mode-actions .action-feedback{color:#91fbc9}.race-board.mode-actions .action-feedback-risk{color:#ffb8d6}
+.result-screen{background:radial-gradient(ellipse at 50% 0%,#5b462b 0%,transparent 55%),linear-gradient(135deg,#192e4e,#111e35);border-color:#45618a}
+.result-screen h1{color:#fff4c8;text-shadow:0 4px #151b2e}.result-subtitle{color:#d1e0f8}.result-badge{width:100px;height:100px}
+.podium-card{background:#172c49;border-color:#45658e;border-top-color:#ffd77a;box-shadow:0 5px 0 #071225}
+.podium-info strong{color:#f6f9ff}.podium-info small{color:#b8c9e6}
+.secondary-button{background:#192f4d;color:#e7f3ff;border-color:#55769f}.secondary-button:hover{background:#25466d;color:#fff;border-color:#74eaff}
+@keyframes arcade-interface-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes arcade-energy-breathe{0%,100%{box-shadow:0 0 0 0 #ffdb7620}50%{box-shadow:0 0 16px 3px #ffdb7640}}
+@keyframes arcade-question-in{from{opacity:.25;translate:0 8px}to{opacity:1;translate:0 0}}
+.race-board.mode-actions .action-button{animation:arcade-interface-enter .3s backwards}
+.action-button:nth-child(2){animation-delay:35ms!important}.action-button:nth-child(3){animation-delay:70ms!important}.action-button:nth-child(4){animation-delay:105ms!important}.action-button:nth-child(5){animation-delay:140ms!important}
+.energy-total{animation:arcade-energy-breathe 3s ease-in-out infinite}
+.race-board.mode-question .answer-button{animation:arcade-question-in .25s ease-out both}
+.answer-button:nth-child(2){animation-delay:35ms}.answer-button:nth-child(3){animation-delay:70ms}.answer-button:nth-child(4){animation-delay:105ms}
+@media(min-width:901px) and (min-height:801px){
+ .race-board.mode-actions .action-button{min-height:154px;padding:14px}
+ .race-board.mode-actions .race-track-card{justify-content:space-evenly}
+}
+@media(min-width:901px) and (max-height:800px){
+ .race-board.mode-actions .action-icon{width:44px;height:44px}
+ .race-board.mode-actions .action-heading strong{font-size:clamp(14px,1.5vw,19px)}
+ .race-board.mode-actions .action-cost{font-size:12px;padding:3px 6px}
+ .race-board.mode-actions .action-detail{font-size:14px;margin-top:5px}
+}
+@media(max-width:700px){
+ .race-board,.projector-mode .race-board{border-radius:16px}
+ .race-board.mode-actions .race-track-card,.projector-mode .race-board.mode-actions .race-track-card{border-radius:15px 15px 0 0}
+ .race-board.mode-actions .action-icon{width:39px;height:39px}
+ .race-board.mode-actions .action-heading{gap:3px 5px}
+ .race-board.mode-actions .action-heading strong{font-size:14px}
+ .race-board.mode-actions .action-cost{font-size:11px;padding:3px 5px}
+ .race-board.mode-actions .action-detail{font-size:13px}
+ .lane-label{padding-left:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .race-board.mode-actions .action-button,.race-board.mode-question .answer-button,.energy-total{animation:none!important;transition:none!important}
+ .action-button:before{transition:none!important;display:none}
+}
+
+/* A checked finish gate belongs to every lane, not a floating label alone.
+   Background decoration leaves the road-rush pseudo-element and racer intact. */
+.lane-road{
+ background:repeating-conic-gradient(#f0f6ff 0% 25%,#233752 0% 50%) right top/16px 16px repeat-y,
+ repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),#b5d5fa21 calc(12.5% - 1px) 12.5%),
+ linear-gradient(180deg,#263e58,#14253b 48%,#14253b 51%,#233951);
+}
+.lane-road{background-size:16px 16px,100% 100%,100% 100%}
+.action-button.action-unavailable::after{content:"UNAVAILABLE";display:block;margin-top:5px;color:#aebdd4;font-size:10px;letter-spacing:.07em;font-weight:800}
+@media(max-width:700px){.action-button.action-unavailable::after{font-size:9px;letter-spacing:.03em}}
+
+/* Final visual polish after reviewing actual 1920×1080 and 1280×720 screenshots. */
+.race-track-card:after{content:"NIGHT CIRCUIT  /  RACE ARENA";position:absolute;top:12px;left:clamp(14px,2.5vw,42px);font-size:clamp(11px,1vw,15px);font-weight:800;letter-spacing:.16em;color:#8caccf;pointer-events:none}
+.race-board.mode-actions .finish-banner{flex-direction:row;gap:5px;top:5px;right:19%;padding:3px 7px;border:1px solid #6082aa;background:#142943;border-radius:8px;letter-spacing:.05em}
+.race-board.mode-actions .finish-banner img{height:21px;width:21px;object-fit:contain}
+.team-lane .lane-road{transition:border-color .2s ease,box-shadow .2s ease}
+.team-lane:has(.lane-road.race-running) .lane-road{border-color:var(--team-color);box-shadow:inset 0 4px #ffffff1f,0 0 20px color-mix(in srgb,var(--team-color) 65%,transparent),0 5px 0 #081326}
+.team-lane:has(.lane-road.race-running) .lane-label{color:#fff;text-shadow:0 0 16px var(--team-color)}
+.action-icon{transition:transform .22s cubic-bezier(.2,.9,.3,1.4),filter .22s ease}
+.action-button:hover:not(:disabled) .action-icon{transform:scale(1.12) rotate(-5deg);filter:drop-shadow(0 0 7px var(--move))}
+.action-button:active:not(:disabled) .action-icon{transform:scale(.94)}
+.action-feedback:not(:empty),.answer-feedback:not(:empty){animation:arcade-feedback-in .24s ease-out both}
+@keyframes arcade-feedback-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+.result-confetti span{animation:arcade-celebrate 4s ease-in-out infinite alternate}
+.result-confetti span:nth-child(even){animation-delay:-2s}
+@keyframes arcade-celebrate{from{translate:0 -4px;opacity:.65}to{translate:0 7px;opacity:1}}
+@media(max-width:700px){
+ .race-track-card:after{font-size:9px;letter-spacing:.09em;top:12px;left:10px}
+ .race-board.mode-actions .finish-banner{right:10px;top:5px;font-size:9px}
+ .race-board.mode-actions .finish-banner img{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .team-lane .lane-road,.action-icon{transition:none!important}
+ .action-button:hover:not(:disabled) .action-icon,.action-button:active:not(:disabled) .action-icon{transform:none;filter:none}
+ .action-feedback:not(:empty),.answer-feedback:not(:empty),.result-confetti span{animation:none!important}
+}
