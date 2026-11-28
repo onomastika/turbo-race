@@ -52,14 +52,14 @@ export class AnimationClock {
   constructor(){
     this.members=new Set();this.request=0;
     this.media=matchMedia("(prefers-reduced-motion: reduce)");
-    this.change=()=>{for(const m of this.members)m.invalidate();this.wake()};
+    this.change=()=>{if(document.hidden&&this.request){cancelAnimationFrame(this.request);this.request=0}for(const m of this.members)m.invalidate();this.wake()};
     this.tick=this.tick.bind(this);
     document.addEventListener("visibilitychange",this.change);
     this.media.addEventListener?.("change",this.change);
   }
   add(member){this.members.add(member);this.wake()}
   remove(member){this.members.delete(member);if(!this.members.size&&this.request){cancelAnimationFrame(this.request);this.request=0}}
-  wake(){if(!this.request&&!document.hidden&&[...this.members].some(m=>m.visible&&!m.destroyed))this.request=requestAnimationFrame(this.tick)}
+  wake(){if(!this.request&&!document.hidden&&[...this.members].some(m=>m.visible&&!m.destroyed&&m.needsFrame(this.media.matches)))this.request=requestAnimationFrame(this.tick)}
   tick(now){this.request=0;for(const m of this.members)if(m.visible&&!m.destroyed)m.draw(now,this.media.matches);this.wake()}
   destroy(){if(this.request)cancelAnimationFrame(this.request);this.request=0;document.removeEventListener("visibilitychange",this.change);this.media.removeEventListener?.("change",this.change);for(const m of [...this.members])m.destroy()}
 }
@@ -74,9 +74,16 @@ export class RacerAnimator {
     this.poster.style.cssText="width:100%;height:100%;object-fit:contain;display:block";
     this.element.replaceChildren(this.poster,this.canvas);
     this.visible=true;this.destroyed=false;this.token=0;this.last=-1;this.start=performance.now();
-    this.name="";this.image=null;clock.add(this);this.play("idle");
+    this.name="";this.image=null;this.durationMs=null;this.clip=null;clock.add(this);this.play("idle");
   }
   invalidate(){this.last=-1}
+  needsFrame(reduced){
+    if(this.durationMs!==null || (!this.image && this.clip?.end==='idle' && this.name!=='idle'))return true;
+    if(!this.image)return false;
+    if(this.last===-1)return true;
+    if(reduced)return false;
+    return this.clip.loop||this.last<this.clip.frames-1||this.clip.end==="idle";
+  }
   showPoster(){this.poster.style.display="block";this.canvas.style.display="none";this.last=-1}
   play(name,{durationMs=null,restart=false}={}){
     if(this.destroyed)return;
@@ -97,7 +104,10 @@ export class RacerAnimator {
   draw(now,reduced){
     const elapsed=now-this.start;
     if(this.durationMs!==null&&elapsed>=this.durationMs&&!["victory","defeat"].includes(this.name)){this.play("idle");return}
-    if(!this.image)return;
+    if(!this.image){
+      if(this.clip?.end==="idle"&&elapsed>=this.clip.frames*1000/this.clip.fps)this.play("idle");
+      return;
+    }
     const f=frameAt(this.clip,elapsed,reduced);if(!f)return;
     if(f.done&&this.clip.end==="idle"){this.play("idle");return}
     if(f.index===this.last)return;
@@ -109,4 +119,31 @@ export class RacerAnimator {
   setVisible(flag){this.visible=!!flag;if(flag){this.invalidate();this.clock.wake()}}
   reset(){this.name="";this.play("idle",{restart:true})}
   destroy(){if(this.destroyed)return;this.destroyed=true;++this.token;this.image=null;this.clock.remove(this);this.element.replaceChildren()}
+}
+
+export const RACER_IDS = ['electric','fire','nature','water'];
+
+// Poster-only packages are permitted for branch testing, never a release approval.
+export async function loadRacerArt(url = new URL('./assets/racers/manifest.json', import.meta.url)) {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    const manifest = await response.json();
+    const errors = validateManifest(manifest);
+    if (errors.some(error => !error.endsWith(': missing art'))) return null;
+    const racers = RACER_IDS.map(id => manifest.racers[id]);
+    await Promise.all(racers.map(racer => new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => image.naturalWidth === racer.frameWidth && image.naturalHeight === racer.frameHeight
+        ? resolve() : reject(new Error('Invalid poster geometry'));
+      image.onerror = reject;
+      image.src = new URL(racer.poster, url).href;
+    })));
+    // Warm the HTTP cache for primary clips; no waits or decoding on the critical path.
+    for (const racer of racers) for (const name of ['idle','run']) {
+      const clip = racer.clips[name];
+      if (clip.available === true) fetch(new URL(clip.src,url)).catch(()=>{});
+    }
+    return { url, racers };
+  } catch { return null; }
 }
