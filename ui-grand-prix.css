@@ -338,7 +338,7 @@ button:focus-visible,a:focus-visible,.answer-button:focus-visible,.action-button
 @keyframes arcade-interface-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes arcade-energy-breathe{0%,100%{box-shadow:0 0 0 0 #ffdb7620}50%{box-shadow:0 0 16px 3px #ffdb7640}}
 @keyframes arcade-question-in{from{opacity:.25;translate:0 8px}to{opacity:1;translate:0 0}}
-.race-board.mode-actions .action-button{animation:arcade-interface-enter .3s both}
+.race-board.mode-actions .action-button{animation:arcade-interface-enter .3s backwards}
 .action-button:nth-child(2){animation-delay:35ms!important}.action-button:nth-child(3){animation-delay:70ms!important}.action-button:nth-child(4){animation-delay:105ms!important}.action-button:nth-child(5){animation-delay:140ms!important}
 .energy-total{animation:arcade-energy-breathe 3s ease-in-out infinite}
 .race-board.mode-question .answer-button{animation:arcade-question-in .25s ease-out both}
@@ -371,10 +371,36 @@ button:focus-visible,a:focus-visible,.answer-button:focus-visible,.action-button
 /* A checked finish gate belongs to every lane, not a floating label alone.
    Background decoration leaves the road-rush pseudo-element and racer intact. */
 .lane-road{
- background:repeating-conic-gradient(#f0f6ff 0% 25%,#233752 0% 50%) right center/16px 16px no-repeat,
+ background:repeating-conic-gradient(#f0f6ff 0% 25%,#233752 0% 50%) right top/16px 16px repeat-y,
  repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),#b5d5fa21 calc(12.5% - 1px) 12.5%),
  linear-gradient(180deg,#263e58,#14253b 48%,#14253b 51%,#233951);
 }
-.lane-road{background-size:16px 100%,100% 100%,100% 100%}
+.lane-road{background-size:16px 16px,100% 100%,100% 100%}
 .action-button.action-unavailable::after{content:"UNAVAILABLE";display:block;margin-top:5px;color:#aebdd4;font-size:10px;letter-spacing:.07em;font-weight:800}
 @media(max-width:700px){.action-button.action-unavailable::after{font-size:9px;letter-spacing:.03em}}
+
+/* Final visual polish after reviewing actual 1920×1080 and 1280×720 screenshots. */
+.race-track-card:after{content:"NIGHT CIRCUIT  /  RACE ARENA";position:absolute;top:12px;left:clamp(14px,2.5vw,42px);font-size:clamp(11px,1vw,15px);font-weight:800;letter-spacing:.16em;color:#8caccf;pointer-events:none}
+.race-board.mode-actions .finish-banner{flex-direction:row;gap:5px;top:5px;right:19%;padding:3px 7px;border:1px solid #6082aa;background:#142943;border-radius:8px;letter-spacing:.05em}
+.race-board.mode-actions .finish-banner img{height:21px;width:21px;object-fit:contain}
+.team-lane .lane-road{transition:border-color .2s ease,box-shadow .2s ease}
+.team-lane:has(.lane-road.race-running) .lane-road{border-color:var(--team-color);box-shadow:inset 0 4px #ffffff1f,0 0 20px color-mix(in srgb,var(--team-color) 65%,transparent),0 5px 0 #081326}
+.team-lane:has(.lane-road.race-running) .lane-label{color:#fff;text-shadow:0 0 16px var(--team-color)}
+.action-icon{transition:transform .22s cubic-bezier(.2,.9,.3,1.4),filter .22s ease}
+.action-button:hover:not(:disabled) .action-icon{transform:scale(1.12) rotate(-5deg);filter:drop-shadow(0 0 7px var(--move))}
+.action-button:active:not(:disabled) .action-icon{transform:scale(.94)}
+.action-feedback:not(:empty),.answer-feedback:not(:empty){animation:arcade-feedback-in .24s ease-out both}
+@keyframes arcade-feedback-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+.result-confetti span{animation:arcade-celebrate 4s ease-in-out infinite alternate}
+.result-confetti span:nth-child(even){animation-delay:-2s}
+@keyframes arcade-celebrate{from{translate:0 -4px;opacity:.65}to{translate:0 7px;opacity:1}}
+@media(max-width:700px){
+ .race-track-card:after{font-size:9px;letter-spacing:.09em;top:12px;left:10px}
+ .race-board.mode-actions .finish-banner{right:10px;top:5px;font-size:9px}
+ .race-board.mode-actions .finish-banner img{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .team-lane .lane-road,.action-icon{transition:none!important}
+ .action-button:hover:not(:disabled) .action-icon,.action-button:active:not(:disabled) .action-icon{transform:none;filter:none}
+ .action-feedback:not(:empty),.answer-feedback:not(:empty),.result-confetti span{animation:none!important}
+}
