@@ -1,14 +1,20 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { PACKS } from '../game.js';
 
 const base = process.env.UI_TEST_URL || 'http://127.0.0.1:4173/';
-const browser = await chromium.launch({ headless: true });
+const engine=process.env.UI_ENGINE || 'chromium';
+const browser = await ({chromium,firefox,webkit}[engine]).launch({ headless: true });
 const viewports = [
   { width: 1920, height: 1080, projector: true },
   { width: 1280, height: 720, projector: true },
   { width: 1024, height: 768, projector: true },
+  { width: 1366, height: 768, projector: true },
+  { width: 800, height: 600, projector: true },
+  { width: 1280, height: 600, projector: true },
+  { width: 1024, height: 576, projector: true },
+  { width: 2560, height: 1440, projector: true },
   { width: 390, height: 844, projector: false },
   { width: 320, height: 568, projector: false },
 ];
@@ -30,7 +36,11 @@ async function start(page, vp) {
     assert(await page.locator('body').evaluate(e=>e.classList.contains('projector-mode')));
   }
 }
+async function settleFit(page) {
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+}
 async function bounds(page, selector, label, withinViewport = false) {
+  await settleFit(page);
   const list = page.locator(selector);
   assert(await list.count(), 'Missing '+label);
   for (const elem of await list.all()) {
@@ -68,6 +78,12 @@ try {
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
+    const external=[];
+    await page.route('**/*', route=>{
+      if(new URL(route.request().url()).origin===new URL(base).origin) return route.continue();
+      external.push(route.request().url());
+      return route.abort();
+    });
     await page.goto(base);
     await page.locator('[data-players="4"]').click();
     assert.equal(await page.locator('#team-fields input').count(),4);
@@ -94,14 +110,28 @@ try {
     await bounds(page,'.track-lane','lane',vp.projector);
     await bounds(page,'.action-button','action',vp.projector);
     await noOverflow(page);
+    await page.waitForFunction(()=>[...document.querySelectorAll('.race-monster')].every(e=>e.complete&&e.naturalWidth>0),null,{timeout:15000});
     assert(await page.locator('.race-monster').evaluateAll(es=>es.every(e=>e.complete&&e.naturalWidth>0)), 'Racer asset failed');
-    await capture(page,'03-arena-'+vp.width+'x'+vp.height);
+    await bounds(page,'.race-monster','racer',vp.projector);
+    assert.equal(external.length,0,'Unexpected external dependency: '+external.join(','));
+    if(vp.projector) {
+      const scale=Number(await page.locator('#race-screen').getAttribute('data-fit-scale'));
+      assert(scale>0 && scale<=1,'Invalid stage fit: '+scale);
+    }
+    if(vp.width<=1920) await capture(page,'03-arena-'+vp.width+'x'+vp.height);
     const original=await context.newPage();
     await original.route('**/ui-grand-prix.css*', route=>route.abort());
     await start(original,vp);
     await answer(original,true);
     assert.deepEqual(await animations(page),await animations(original),'Racer computed styles changed');
     await original.close();
+    if(vp.width===800) {
+      // Simulate a teacher resizing a window or changing projector resolution.
+      await page.setViewportSize({width:1024,height:576});
+      await settleFit(page);
+      await bounds(page,'.track-lane','resized lane',true);
+      await bounds(page,'.action-button','resized action',true);
+    }
     if(vp.width===1920) {
       // Exercise the actual browser loop through a finish, not a fabricated result screen.
       await page.clock.install();
@@ -122,10 +152,13 @@ try {
     }
     assert.deepEqual(errors,[]);
     await context.close();
-    console.log('PASS '+vp.width+'x'+vp.height+' / '+(vp.projector?'projector':'mobile'));
+    console.log('PASS '+engine+' '+vp.width+'x'+vp.height+' / '+(vp.projector?'projector':'mobile'));
   }
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
-  const page=await context.newPage(); await page.goto(base);
+  const page=await context.newPage();
+  // Simulate older DOM APIs and exercise the real compatibility polyfill.
+  await page.addInitScript(()=>{ delete Element.prototype.replaceChildren; });
+  await page.goto(base);
   assert.equal(await page.locator('#start-button').evaluate(e=>getComputedStyle(e).transitionProperty),'none');
   await page.locator('#start-button').click();
   assert.equal(await page.locator('.answer-button').first().evaluate(e=>getComputedStyle(e).animationName),'none');
@@ -134,5 +167,5 @@ try {
   assert.equal(await page.locator('.energy-total').evaluate(e=>getComputedStyle(e).animationName),'none');
   await capture(page,'05-two-team-mobile');
   await context.close();
-  console.log('PASS reduced motion');
+  console.log('PASS '+engine+' reduced motion and DOM polyfill');
 } finally { await browser.close(); }

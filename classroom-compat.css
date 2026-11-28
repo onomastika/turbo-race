@@ -66,3 +66,6 @@ body { min-width: 280px; }
  .race-board.mode-actions .action-grid { grid-template-columns:1fr; }
  .race-board.mode-actions .action-heading { grid-template-columns:auto minmax(0,1fr); }
 }
+
+/* Explicit physical offsets for browsers predating CSS inset. */
+.race-screen { top:0;right:0;bottom:0;left:0; }
