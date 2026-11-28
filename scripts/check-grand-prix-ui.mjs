@@ -24,7 +24,7 @@ const capture = async (page, name) => {
   await page.screenshot({path:process.env.UI_SCREENSHOTS+'/'+name+'.png',animations:'disabled'});
 };
 const properties = ['width','height','animationName','animationDuration','animationDelay','transformOrigin','objectFit','filter'];
-async function start(page, vp, teams=4) {
+async function start(page, vp, teams=4, length=12) {
   await page.addInitScript(() => {
     Math.random = () => 0.25;
     // Preserve the requested emulated viewport. Native fullscreen may switch
@@ -36,7 +36,7 @@ async function start(page, vp, teams=4) {
   await page.goto(base, {waitUntil:'load'});
   await page.locator('[data-players="'+teams+'"]').click();
   for (let i=1;i<=teams;i++) await page.locator('#team-'+i).fill('LongTeamName000'+i);
-  await page.locator('[data-length="12"]').click();
+  await page.locator('[data-length="'+length+'"]').click();
   await page.locator('#start-button').click();
   if (vp.projector) {
     await page.locator('#projector-button').click();
@@ -227,6 +227,81 @@ try {
       if(vp.width===1920 || vp.width===800) await capture(page,'07-arena-'+teams+'teams-'+vp.width+'x'+vp.height);
       await ctx.close();
     }
+  }
+  // End-to-end ability acceptance: drive real questions and buttons, never inject race state.
+  {
+    const ctx=await browser.newContext({viewport:{width:1920,height:1080}});
+    const page=await ctx.newPage();
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await start(page,{projector:true},2,24);
+    await page.clock.install();
+    const state=()=>page.locator('.track-lane').evaluateAll(es=>es.map(e=>({
+      position:Number(e.querySelector('.position-readout strong').textContent),
+      energy:Number(e.querySelector('.energy-readout b').textContent),
+      shield:!e.querySelector('.shield-badge').classList.contains('hidden')
+    })));
+    const choose=async(correct=true,shot=null)=>{
+      assert.equal(await page.locator('.answer-button.correct,.answer-button.incorrect').count(),0);
+      const prompt=await page.locator('#question-prompt').textContent();
+      const question=PACKS.flyers.find(q=>q.prompt===prompt);
+      assert(question,'Unknown question '+prompt);
+      await page.locator('.answer-button').nth(correct?question.correct:(question.correct+1)%question.answers.length).click();
+      assert.equal(await page.locator('.answer-button.correct').count(),1);
+      assert.equal(await page.locator('.answer-button.incorrect').count(),correct?0:1);
+      assert.equal(await page.locator('.answer-button:disabled').count(),4);
+      if(shot) await capture(page,shot);
+      await page.clock.runFor(550);
+      await page.locator('#action-panel').waitFor({state:'visible'});
+      const energy=Number(await page.locator('#active-energy').textContent());
+      assert.equal(await page.locator('.comic-energy-scale [data-filled="true"]').count(),energy);
+      return energy;
+    };
+    const move=async(name,expected,shot=null,random=.25)=>{
+      await page.evaluate(n=>{Math.random=()=>n},random);
+      await page.getByRole('button',{name:new RegExp('^'+name+', costs','i')}).click();
+      assert.equal(await page.locator('.action-button:disabled').count(),5);
+      assert.deepEqual(await state(),expected.map(([position,energy,shield])=>({position,energy,shield:!!shield})),name+' state mismatch');
+      if(shot) await capture(page,shot);
+      await page.clock.runFor(1500);
+      await page.locator('#question-card').waitFor({state:'visible'});
+    };
+    assert.equal(await choose(true,'08-correct-answer'),2);
+    assert(await page.getByRole('button',{name:/^Nitro, costs/}).isDisabled());
+    await move('Accelerate',[[2,1,0],[0,0,0]],'09-accelerate');
+    assert.equal(await choose(false,'10-wrong-answer'),1);
+    assert(await page.getByRole('button',{name:/^Redline, costs/}).isDisabled());
+    await move('Shield',[[2,1,0],[0,0,1]],'11-shield');
+    assert.equal(await choose(),3);
+    await move('Oil slick',[[2,1,0],[0,0,0]],'12-oil-blocked');
+    assert.equal(await choose(),2);
+    await move('Accelerate',[[2,1,0],[2,1,0]]);
+    assert.equal(await choose(),4); // A: third consecutive correct answer grants three.
+    await move('Oil slick',[[2,2,0],[0,1,0]],'13-oil-hit');
+    assert.equal(await choose(),3);
+    await move('Redline',[[2,2,0],[7,1,0]],'14-redline-jackpot',.25);
+    assert.equal(await choose(),4);
+    await move('Redline',[[0,2,0],[7,1,0]],'15-redline-spinout',.75);
+    assert.equal(await choose(),4); // B: third consecutive correct.
+    await move('Nitro',[[0,2,0],[12,1,0]],'16-nitro');
+    assert.equal(await choose(),4);
+    await move('Shield',[[0,3,1],[12,1,0]]);
+    assert.equal(await choose(),3);
+    await move('Accelerate',[[0,3,1],[14,2,0]]);
+    assert.equal(await choose(),6);
+    assert(await page.getByRole('button',{name:/^Shield, costs/}).isDisabled());
+    await capture(page,'17-energy-cap-shield-locked');
+    const before=await state();
+    await page.locator('#theme-race').click();
+    assert.deepEqual(await state(),before);
+    await page.locator('#theme-race').click();
+    assert.deepEqual(await state(),before);
+    await move('Accelerate',[[2,5,1],[14,2,0]]);
+    await page.locator('#quit-button').click();
+    assert(await page.locator('#setup-screen').isVisible());
+    assert.deepEqual(errors,[]);
+    await ctx.close();
+    console.log('PASS '+engine+' all abilities, both Redline outcomes, blocked and unblocked oil, wrong/correct answer, streak, cap, locked shield, theme state and back');
   }
   const nativeContext=await browser.newContext({viewport:{width:1280,height:720}});
   const nativePage=await nativeContext.newPage();
