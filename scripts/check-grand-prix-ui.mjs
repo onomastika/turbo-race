@@ -24,7 +24,7 @@ const capture = async (page, name) => {
   await page.screenshot({path:process.env.UI_SCREENSHOTS+'/'+name+'.png',animations:'disabled'});
 };
 const properties = ['width','height','animationName','animationDuration','animationDelay','transformOrigin','objectFit','filter'];
-async function start(page, vp) {
+async function start(page, vp, teams=4) {
   await page.addInitScript(() => {
     Math.random = () => 0.25;
     // Preserve the requested emulated viewport. Native fullscreen may switch
@@ -34,8 +34,8 @@ async function start(page, vp) {
     });
   });
   await page.goto(base, {waitUntil:'load'});
-  await page.locator('[data-players="4"]').click();
-  for (let i=1;i<=4;i++) await page.locator('#team-'+i).fill('LongTeamName000'+i);
+  await page.locator('[data-players="'+teams+'"]').click();
+  for (let i=1;i<=teams;i++) await page.locator('#team-'+i).fill('LongTeamName000'+i);
   await page.locator('[data-length="12"]').click();
   await page.locator('#start-button').click();
   if (vp.projector) {
@@ -154,6 +154,10 @@ try {
       assert(scale>0 && scale<=1,'Invalid stage fit: '+scale);
     }
     if(vp.width<=1920) await capture(page,'03-arena-'+vp.width+'x'+vp.height);
+    if(!vp.projector) {
+      await page.locator('#action-grid').scrollIntoViewIfNeeded();
+      await capture(page,'06-mobile-dock-'+vp.width+'x'+vp.height);
+    }
     const original=await context.newPage();
     await original.route('**/ui-grand-prix.css*', route=>route.abort());
     await original.route('**/comic-daylight.css*', route=>route.abort());
@@ -189,6 +193,26 @@ try {
     assert.deepEqual(errors,[]);
     await context.close();
     console.log('PASS '+engine+' '+vp.width+'x'+vp.height+' / '+(vp.projector?'projector':'mobile'));
+  }
+  // Check the same real game loop with two and three teams as well as the four-team matrix.
+  for(const vp of [{width:1920,height:1080,projector:true},{width:1280,height:720,projector:true},{width:800,height:600,projector:true},{width:390,height:844,projector:false}]) {
+    for(const teams of [2,3]) {
+      const ctx=await browser.newContext({viewport:{width:vp.width,height:vp.height}});
+      const page=await ctx.newPage();
+      await start(page,vp,teams);
+      await answer(page,true);
+      assert.equal(await page.locator('.track-lane').count(),teams);
+      assert.equal(await page.locator('.action-button').count(),5);
+      await bounds(page,'.track-lane','team-count lane',vp.projector);
+      await bounds(page,'.action-button','team-count action',vp.projector);
+      await noOverflow(page);
+      await settleFit(page);
+      const ratios=await page.evaluate(()=>['.race-header','.race-track-card','#action-panel'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().height/innerHeight*1000)/10));
+      console.log('Comic Sports '+engine+' '+teams+' teams '+vp.width+'x'+vp.height+' header/arena/dock: '+ratios.join('/')+'%');
+      if(vp.width>=1280&&vp.height>=720) for(let i=0;i<3;i++) assert(Math.abs(ratios[i]-[15,70,15][i])<=3,'Team-count ratio: '+ratios.join('/'));
+      if(vp.width===1920 || vp.width===800) await capture(page,'07-arena-'+teams+'teams-'+vp.width+'x'+vp.height);
+      await ctx.close();
+    }
   }
   const nativeContext=await browser.newContext({viewport:{width:1280,height:720}});
   const nativePage=await nativeContext.newPage();
