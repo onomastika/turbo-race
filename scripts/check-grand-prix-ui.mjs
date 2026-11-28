@@ -55,7 +55,7 @@ async function bounds(page, selector, label, withinViewport = false) {
     assert(await elem.isVisible(), label+' invisible');
     const b = await elem.boundingBox();
     assert(b && b.width > 0 && b.height > 0, label+' empty');
-    assert(b.x >= -1 && b.x+b.width <= viewport.width+1, label+' horizontally clipped: '+JSON.stringify(b));
+    assert(b.x >= -1 && b.x+b.width <= viewport.width+1, label+' horizontally clipped: '+JSON.stringify({box:b,viewport,scroll:await page.evaluate(()=>({x:scrollX,root:document.documentElement.scrollLeft,body:document.body.scrollLeft,setup:document.getElementById('setup-screen').scrollLeft}))}));
     if (withinViewport) assert(b.y >= -1 && b.y+b.height <= viewport.height+1, label+' outside projector: '+JSON.stringify(b));
   }
 }

@@ -159,3 +159,23 @@
 [data-theme="light"] button:focus-visible,[data-theme="light"] a:focus-visible{outline:3px solid #096ba8;outline-offset:3px}
 @media(max-width:700px){[data-theme="light"] .hero-copy .eyebrow{font-size:10px;padding:5px 8px}[data-theme="light"] .question-count{padding:5px 8px}[data-theme="light"] .race-track-card:after{letter-spacing:.025em;font-size:9px}[data-theme="light"] .lane-label{padding-top:3px;padding-bottom:3px}}
 @media(prefers-reduced-motion:reduce){[data-theme="light"] .action-button:hover:not(:disabled) .action-icon{filter:none}}
+
+/* Mobile daylight: keep all controls inside the layout; never let a focused
+   control pan the decorative setup container horizontally on WebKit. */
+@media(max-width:700px){
+ [data-theme="light"] .setup-screen{display:block;min-width:0;width:100%;max-width:100%;overflow:visible;padding-bottom:185px}
+ [data-theme="light"] .setup-screen>.hero-copy,[data-theme="light"] .setup-screen>.setup-card{display:block;width:100%;min-width:0;max-width:100%;margin-left:0;margin-right:0}
+ [data-theme="light"] .hero-copy{margin-bottom:24px}
+ [data-theme="light"] .hero-copy .eyebrow{display:inline-flex;max-width:100%;white-space:normal;box-sizing:border-box}
+ [data-theme="light"] .hero-copy h1{overflow-wrap:break-word;word-wrap:break-word}
+ [data-theme="light"] .setup-card .start-button{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+ [data-theme="light"] .setup-card .team-input,[data-theme="light"] .setup-card .select-wrap{width:100%;box-sizing:border-box}
+ [data-theme="light"] .setup-card .player-count-button,[data-theme="light"] .setup-card .length-button{min-width:0;overflow-wrap:break-word}
+ [data-theme="light"] .track-art{left:0;right:0;overflow:hidden;max-width:100%}
+}
+@supports (overflow:clip){
+ @media(max-width:700px){
+  html[data-theme="light"],html[data-theme="light"] body{overflow-x:clip}
+  [data-theme="light"] .setup-screen{overflow:clip}
+ }
+}
