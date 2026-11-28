@@ -114,3 +114,39 @@ html[data-theme="light"]{--comic-ink:#102940;--comic-paper:#fffdf5;--comic-gold:
 @keyframes comic-impact{from{opacity:1}to{opacity:0}}
 @keyframes comic-prize{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){[data-theme="light"] .comic-active-team .lane-label,[data-theme="light"] .comic-actions .energy-total,[data-theme="light"] .comic-actions .track-lane[data-comic-effect]::after,[data-theme="light"] .result-screen:not(.hidden) .result-badge{animation:none!important}[data-theme="light"] .comic-actions .track-lane[data-comic-effect]::after{opacity:0}}
+
+/* Acceptance corrections from real CI screenshots, run 46181843476.
+   Presentation only: keep all runner dimensions, positions and keyframes intact. */
+[data-theme="light"] .race-board.mode-actions .team-lane .lane-road{
+ background: url('assets/ui-comic/track-marks.svg') center/100% 100% no-repeat,linear-gradient(180deg,#fff9 0%,transparent 14%,transparent 78%,#fff8 100%),var(--comic-lane);
+ border:2px solid #102940;box-shadow:inset 0 4px #fff9,inset 0 -4px #fff7,0 3px 0 #10294035
+}
+[data-theme="light"] .race-board.mode-actions .team-lane:has(.lane-road.race-running) .lane-road{border-color:#102940;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #10294035}
+[data-theme="light"] .comic-actions .race-track-card{border-radius:22px}
+[data-theme="light"] .comic-actions .race-stage-turn{background:linear-gradient(110deg,#fff38b,#ffd819 36%,#ffbf19);border-color:#102940;box-shadow:0 4px 0 #102940,inset 0 2px 0 #fff9}
+[data-theme="light"] .race-board.mode-actions .action-button[aria-label]:not(:disabled){background:linear-gradient(155deg,#fff9 0%,transparent 33%,transparent 67%,#fff9 100%),var(--comic-card);border:2px solid #fff;border-bottom:4px solid var(--comic-edge);box-shadow:0 3px 0 #071b30,inset 0 0 0 1px var(--comic-edge)}
+[data-theme="light"] .race-board.mode-actions .action-button[aria-label]:not(:disabled) .action-heading strong{font-style:italic}
+[data-theme="light"] .race-board.mode-actions .action-icon{filter:drop-shadow(1px 2px 0 #10294030)}
+[data-theme="light"] .comic-energy-scale i{height:12px;transform:skewX(-10deg)}
+[data-theme="light"] .comic-energy-scale i[data-filled="true"]{background:linear-gradient(#fff78a,#ffd819 48%,#f0af10)}
+@media(min-width:1280px) and (min-height:720px){
+ [data-theme="light"] .comic-actions>.race-header{background:linear-gradient(165deg,#e9f8ff 0%,#b8e9fb 75%,#80c8ed 100%);position:relative}
+ [data-theme="light"] .comic-actions>.race-header:after{content:"";position:absolute;bottom:5px;left:25%;right:29%;height:5px;transform:skewX(-28deg);background:linear-gradient(90deg,transparent,#fff 10%,#ff8625 45%,#ffd819 85%,transparent);pointer-events:none}
+ [data-theme="light"] .comic-actions .race-board.mode-actions .action-panel-heading{border-right:2px solid #fff9}
+ [data-theme="light"] .comic-actions .race-board.mode-actions .energy-total{font-size:clamp(28px,3.3vw,64px);font-weight:900}
+ [data-theme="light"] .comic-actions .race-board.mode-actions .action-icon{width:clamp(30px,3.4vw,65px);height:clamp(30px,3.4vw,65px)}
+ [data-theme="light"] .comic-actions .race-board.mode-actions .action-heading strong{font-size:clamp(12px,1.2vw,23px)}
+}
+@media(max-width:700px){
+ /* WebKit's intrinsic flex sizing must not shift the form off-screen. */
+ [data-theme="light"] .app-shell{width:100%;max-width:100%;min-width:0;padding-inline:12px;box-sizing:border-box;overflow-x:hidden}
+ [data-theme="light"] .setup-screen,[data-theme="light"] .setup-screen>.setup-card{width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin-inline:0;align-self:stretch}
+ [data-theme="light"] .setup-screen>.setup-card{display:block;padding:14px 12px}
+ [data-theme="light"] .setup-card .start-button{display:flex;position:relative;left:auto;right:auto;min-width:0;width:100%;max-width:100%;margin-inline:0;transform:none;box-sizing:border-box}
+ [data-theme="light"] .setup-card .player-count-buttons,[data-theme="light"] .setup-card .length-buttons{width:100%;min-width:0;max-width:100%}
+ [data-theme="light"] .setup-card .player-count-button,[data-theme="light"] .setup-card .length-button{flex:1 1 0;min-width:0;white-space:normal}
+ [data-theme="light"] .race-tools{gap:5px;justify-content:space-between}
+ [data-theme="light"] .race-tools .text-button,[data-theme="light"] .projector-mode .race-tools .text-button,[data-theme="light"] .race-tools .theme-toggle{min-height:44px;padding:5px 6px;font-size:11px;flex:1 1 0;white-space:normal;line-height:1.1}
+ [data-theme="light"] .race-stage-turn{flex:1 0 100%;margin:0;min-height:38px;padding:5px 8px}
+ [data-theme="light"] .race-tools .theme-toggle svg{width:16px;height:16px}
+}
