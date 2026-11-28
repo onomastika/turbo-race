@@ -1,0 +1,477 @@
+{
+  "source": "reference/approved-reference.png",
+  "width": 1672,
+  "height": 941,
+  "sha256": "5f34d618f44659766da9316b15415f5e13e52c3d080385634e8d5cbc2514d4fc",
+  "coordinate_system": "top-left origin, x2/y2 exclusive",
+  "regions": [
+    {
+      "id": "01_header",
+      "file": "crops/01_header.png",
+      "bbox_xyxy_px": [
+        0,
+        0,
+        1672,
+        177
+      ],
+      "bbox_normalized": [
+        0.0,
+        0.0,
+        1.0,
+        0.188098
+      ],
+      "note": "Верхняя зона: бренд, фаза, раунд, управление",
+      "usage": "reference_only"
+    },
+    {
+      "id": "02_logo",
+      "file": "crops/02_logo.png",
+      "bbox_xyxy_px": [
+        36,
+        10,
+        436,
+        162
+      ],
+      "bbox_normalized": [
+        0.021531,
+        0.010627,
+        0.260766,
+        0.172157
+      ],
+      "note": "Логотип и характер наклонного леттеринга",
+      "usage": "reference_only"
+    },
+    {
+      "id": "03_turn_banner",
+      "file": "crops/03_turn_banner.png",
+      "bbox_xyxy_px": [
+        482,
+        0,
+        1177,
+        146
+      ],
+      "bbox_normalized": [
+        0.288278,
+        0.0,
+        0.703947,
+        0.155154
+      ],
+      "note": "Заголовок текущего хода",
+      "usage": "reference_only"
+    },
+    {
+      "id": "04_round_controls",
+      "file": "crops/04_round_controls.png",
+      "bbox_xyxy_px": [
+        1212,
+        3,
+        1664,
+        120
+      ],
+      "bbox_normalized": [
+        0.72488,
+        0.003188,
+        0.995215,
+        0.127524
+      ],
+      "note": "Раунд и служебные кнопки",
+      "usage": "reference_only"
+    },
+    {
+      "id": "05_arena",
+      "file": "crops/05_arena.png",
+      "bbox_xyxy_px": [
+        0,
+        183,
+        1672,
+        743
+      ],
+      "bbox_normalized": [
+        0.0,
+        0.194474,
+        1.0,
+        0.789586
+      ],
+      "note": "Трасса с компактным блоком команд",
+      "usage": "reference_only"
+    },
+    {
+      "id": "06_team_hud",
+      "file": "crops/06_team_hud.png",
+      "bbox_xyxy_px": [
+        15,
+        223,
+        282,
+        664
+      ],
+      "bbox_normalized": [
+        0.008971,
+        0.236982,
+        0.16866,
+        0.705632
+      ],
+      "note": "Компактные данные команд; дополнить именами и энергией в живом UI",
+      "usage": "reference_only"
+    },
+    {
+      "id": "07_track_surface",
+      "file": "crops/07_track_surface.png",
+      "bbox_xyxy_px": [
+        294,
+        210,
+        1593,
+        710
+      ],
+      "bbox_normalized": [
+        0.175837,
+        0.223167,
+        0.952751,
+        0.754516
+      ],
+      "note": "Цветные дорожки, разметка и чекпоинты",
+      "usage": "reference_only"
+    },
+    {
+      "id": "08_start",
+      "file": "crops/08_start.png",
+      "bbox_xyxy_px": [
+        267,
+        196,
+        427,
+        714
+      ],
+      "bbox_normalized": [
+        0.159689,
+        0.208289,
+        0.255383,
+        0.758767
+      ],
+      "note": "Стартовая линия и метка START",
+      "usage": "reference_only"
+    },
+    {
+      "id": "09_finish",
+      "file": "crops/09_finish.png",
+      "bbox_xyxy_px": [
+        1507,
+        197,
+        1667,
+        720
+      ],
+      "bbox_normalized": [
+        0.901316,
+        0.209352,
+        0.99701,
+        0.765143
+      ],
+      "note": "Финишная клетчатая полоса",
+      "usage": "reference_only"
+    },
+    {
+      "id": "10_checkpoint",
+      "file": "crops/10_checkpoint.png",
+      "bbox_xyxy_px": [
+        635,
+        226,
+        692,
+        304
+      ],
+      "bbox_normalized": [
+        0.379785,
+        0.24017,
+        0.413876,
+        0.323061
+      ],
+      "note": "Образец флажка чекпоинта; только декоративная отметка",
+      "usage": "reference_only"
+    },
+    {
+      "id": "11_yellow_lane",
+      "file": "crops/11_yellow_lane.png",
+      "bbox_xyxy_px": [
+        375,
+        245,
+        1573,
+        327
+      ],
+      "bbox_normalized": [
+        0.224282,
+        0.260361,
+        0.940789,
+        0.347503
+      ],
+      "note": "Жёлтая полоса и условный маркер",
+      "usage": "reference_only"
+    },
+    {
+      "id": "12_red_lane",
+      "file": "crops/12_red_lane.png",
+      "bbox_xyxy_px": [
+        357,
+        353,
+        1562,
+        441
+      ],
+      "bbox_normalized": [
+        0.213517,
+        0.375133,
+        0.934211,
+        0.46865
+      ],
+      "note": "Красная полоса и условный маркер",
+      "usage": "reference_only"
+    },
+    {
+      "id": "13_green_lane",
+      "file": "crops/13_green_lane.png",
+      "bbox_xyxy_px": [
+        335,
+        463,
+        1549,
+        554
+      ],
+      "bbox_normalized": [
+        0.200359,
+        0.49203,
+        0.926435,
+        0.588735
+      ],
+      "note": "Зелёная полоса и условный маркер",
+      "usage": "reference_only"
+    },
+    {
+      "id": "14_blue_lane",
+      "file": "crops/14_blue_lane.png",
+      "bbox_xyxy_px": [
+        307,
+        580,
+        1532,
+        678
+      ],
+      "bbox_normalized": [
+        0.183612,
+        0.616366,
+        0.916268,
+        0.72051
+      ],
+      "note": "Синяя полоса и условный маркер",
+      "usage": "reference_only"
+    },
+    {
+      "id": "15_actions",
+      "file": "crops/15_actions.png",
+      "bbox_xyxy_px": [
+        10,
+        748,
+        1654,
+        929
+      ],
+      "bbox_normalized": [
+        0.005981,
+        0.794899,
+        0.989234,
+        0.987248
+      ],
+      "note": "Нижняя панель энергии и пяти способностей",
+      "usage": "reference_only"
+    },
+    {
+      "id": "16_energy",
+      "file": "crops/16_energy.png",
+      "bbox_xyxy_px": [
+        12,
+        755,
+        517,
+        921
+      ],
+      "bbox_normalized": [
+        0.007177,
+        0.802338,
+        0.309211,
+        0.978746
+      ],
+      "note": "Энергия; шкала концепта не соответствует лимиту игры",
+      "usage": "reference_only"
+    },
+    {
+      "id": "17_accelerate",
+      "file": "crops/17_accelerate.png",
+      "bbox_xyxy_px": [
+        525,
+        758,
+        762,
+        914
+      ],
+      "bbox_normalized": [
+        0.313995,
+        0.805526,
+        0.455742,
+        0.971307
+      ],
+      "note": "Карточка Accelerate",
+      "usage": "reference_only"
+    },
+    {
+      "id": "18_nitro",
+      "file": "crops/18_nitro.png",
+      "bbox_xyxy_px": [
+        756,
+        758,
+        981,
+        916
+      ],
+      "bbox_normalized": [
+        0.452153,
+        0.805526,
+        0.586722,
+        0.973433
+      ],
+      "note": "Карточка Nitro",
+      "usage": "reference_only"
+    },
+    {
+      "id": "19_redline",
+      "file": "crops/19_redline.png",
+      "bbox_xyxy_px": [
+        975,
+        758,
+        1197,
+        916
+      ],
+      "bbox_normalized": [
+        0.583134,
+        0.805526,
+        0.715909,
+        0.973433
+      ],
+      "note": "Карточка Redline",
+      "usage": "reference_only"
+    },
+    {
+      "id": "20_oil_slick",
+      "file": "crops/20_oil_slick.png",
+      "bbox_xyxy_px": [
+        1191,
+        758,
+        1421,
+        916
+      ],
+      "bbox_normalized": [
+        0.712321,
+        0.805526,
+        0.84988,
+        0.973433
+      ],
+      "note": "Карточка Oil slick",
+      "usage": "reference_only"
+    },
+    {
+      "id": "21_shield",
+      "file": "crops/21_shield.png",
+      "bbox_xyxy_px": [
+        1416,
+        753,
+        1650,
+        916
+      ],
+      "bbox_normalized": [
+        0.84689,
+        0.800213,
+        0.986842,
+        0.973433
+      ],
+      "note": "Карточка Shield",
+      "usage": "reference_only"
+    },
+    {
+      "id": "22_accelerate_art",
+      "file": "crops/22_accelerate_art.png",
+      "bbox_xyxy_px": [
+        583,
+        765,
+        706,
+        827
+      ],
+      "bbox_normalized": [
+        0.348684,
+        0.812965,
+        0.422249,
+        0.878852
+      ],
+      "note": "Художественный образ двойной стрелы",
+      "usage": "reference_only"
+    },
+    {
+      "id": "23_nitro_art",
+      "file": "crops/23_nitro_art.png",
+      "bbox_xyxy_px": [
+        824,
+        756,
+        921,
+        828
+      ],
+      "bbox_normalized": [
+        0.492823,
+        0.803401,
+        0.550837,
+        0.879915
+      ],
+      "note": "Художественный образ баллона",
+      "usage": "reference_only"
+    },
+    {
+      "id": "24_redline_art",
+      "file": "crops/24_redline_art.png",
+      "bbox_xyxy_px": [
+        1043,
+        758,
+        1138,
+        824
+      ],
+      "bbox_normalized": [
+        0.623804,
+        0.805526,
+        0.680622,
+        0.875664
+      ],
+      "note": "Художественный образ кубиков",
+      "usage": "reference_only"
+    },
+    {
+      "id": "25_oil_art",
+      "file": "crops/25_oil_art.png",
+      "bbox_xyxy_px": [
+        1255,
+        767,
+        1367,
+        826
+      ],
+      "bbox_normalized": [
+        0.750598,
+        0.81509,
+        0.817584,
+        0.87779
+      ],
+      "note": "Художественный образ масляного пятна",
+      "usage": "reference_only"
+    },
+    {
+      "id": "26_shield_art",
+      "file": "crops/26_shield_art.png",
+      "bbox_xyxy_px": [
+        1491,
+        750,
+        1600,
+        830
+      ],
+      "bbox_normalized": [
+        0.891746,
+        0.797024,
+        0.956938,
+        0.88204
+      ],
+      "note": "Художественный образ щита",
+      "usage": "reference_only"
+    }
+  ]
+}

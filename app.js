@@ -110,6 +110,11 @@ function updateTrack() {
   $('#round-label').textContent = `ROUND ${Math.min(round, race.rounds)} OF ${race.rounds}`;
   const actionTurnFinished = $('#race-board').classList.contains('mode-actions') && !race.pendingAnswer;
   const activeTeam = race.pendingAnswer ? race.pendingAnswer.team : (actionTurnFinished ? (race.currentQuestion - 1 + race.names.length) % race.names.length : race.currentQuestion % race.names.length);
+  // Presentation only: derive highlights and the six-segment energy meter from race state.
+  laneNames.forEach((name, team) => name.closest('.track-lane').classList.toggle('comic-active-team', team === activeTeam));
+  $('#comic-round').textContent = $('#round-label').textContent;
+  const meter = $('.comic-energy-scale');
+  [...meter.children].forEach((segment, i) => segment.setAttribute('data-filled', String(i < race.energy[activeTeam])));
   $('#streak-value').textContent = race.streaks[activeTeam];
   $('#active-energy').textContent = race.energy[activeTeam];
   $('#race-stage-turn-name').textContent = `${race.names[activeTeam].toLocaleUpperCase()} · CHOOSE A MOVE`;
@@ -119,6 +124,7 @@ function updateTrack() {
 function renderQuestion() {
   if (race.winner !== null || race.currentQuestion >= race.questions.length) return finishRace();
   const question = race.questions[race.currentQuestion];
+  $('#race-fit-frame').classList.remove('comic-actions');
   $('#race-board').classList.add('mode-question');
   $('#race-board').classList.remove('mode-actions');
   $('#race-stage-turn').classList.add('hidden');
@@ -170,6 +176,7 @@ function chooseAnswer(index, selectedButton) {
 
 function renderActions() {
   $('#race-board').classList.remove('mode-question');
+  $('#race-fit-frame').classList.add('comic-actions');
   $('#race-board').classList.add('mode-actions');
   $('#race-stage-turn').classList.remove('hidden');
   const actionPanel = $('#action-panel');
@@ -248,6 +255,14 @@ function animateAction(result) {
 function chooseAction(actionId) {
   const result = takeAction(race, actionId, Math.random, oilTargetFor(race.pendingAnswer.team));
   animateAction(result);
+  // Decorative UI pulse on the actual affected lane. No timer or rule changes.
+  const effectTeam = result.action === 'oil' ? result.opponent : result.team;
+  const effectKind = result.action === 'oil' && result.blocked ? 'shield' : result.action === 'redline' ? 'redline-' + result.roll : result.action;
+  const effectLane = laneNames[effectTeam].closest('.track-lane');
+  effectLane.removeAttribute('data-comic-effect');
+  void effectLane.offsetWidth;
+  effectLane.setAttribute('data-comic-effect', effectKind);
+  window.setTimeout(() => effectLane.removeAttribute('data-comic-effect'), 850);
   $('#action-feedback').textContent = actionMessage(result);
   $('#action-feedback').className = `action-feedback${actionId === 'redline' ? ' action-feedback-risk' : ''}`;
   [...$('#action-grid').children].forEach((button) => { button.disabled = true; });

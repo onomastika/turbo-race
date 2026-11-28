@@ -11,13 +11,14 @@
     <link rel="stylesheet" href="ui-grand-prix.css?v=classroom-compat-3" />
     <link rel="stylesheet" href="classroom-compat.css?v=5" />
     <link rel="stylesheet" href="daylight.css?v=4" />
+    <link rel="stylesheet" href="comic-daylight.css?v=1" />
     <script src="theme.js?v=1"></script>
     <link rel="preload" as="image" href="assets/pokemon-pikachu.svg" />
     <link rel="preload" as="image" href="assets/pokemon-charmander.svg" />
     <link rel="preload" as="image" href="assets/pokemon-bulbasaur.svg" />
     <link rel="preload" as="image" href="assets/pokemon-squirtle.svg" />
     <script defer src="classroom-compat.js?v=3"></script>
-    <script type="module" src="app.js?v=classroom-compat-3"></script>
+    <script type="module" src="app.js?v=comic-daylight-1"></script>
   </head>
   <body>
     <noscript><p class="compat-message" role="alert">Turbo Race needs JavaScript. Enable JavaScript in your browser and reload.</p></noscript>
@@ -88,7 +89,7 @@
           <div class="race-fit-frame" id="race-fit-frame">
           <div class="race-header">
             <div><div class="eyebrow"><span class="sparkle">✦</span> THE GRAND CLASSROOM PRIX</div><h1 id="race-title">Ready to race?</h1></div>
-            <div class="race-tools"><span class="race-stage-turn hidden" id="race-stage-turn"><span class="turn-dot"></span><b id="race-stage-turn-name"></b></span><button id="theme-race" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="theme-moon" d="M20 15a8 8 0 0 1-11-11A8.5 8.5 0 1 0 20 15Z"/><g class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g></svg><span class="theme-label">Dark</span></button><button class="text-button projector-button" id="projector-button" type="button">⛶ Projector mode</button><button class="text-button" id="quit-button" type="button">← Back to setup</button></div>
+            <div class="race-tools"><img class="comic-race-logo" src="assets/ui-comic/logo.svg" alt="Turbo Race" /><span class="race-stage-turn hidden" id="race-stage-turn"><span class="turn-dot"></span><b id="race-stage-turn-name"></b></span><span class="comic-round" id="comic-round" aria-hidden="true"></span><button id="theme-race" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="theme-moon" d="M20 15a8 8 0 0 1-11-11A8.5 8.5 0 1 0 20 15Z"/><g class="theme-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></g></svg><span class="theme-label">Dark</span></button><button class="text-button projector-button" id="projector-button" type="button">⛶ Projector mode</button><button class="text-button" id="quit-button" type="button">← Back to setup</button></div>
           </div>
           <div class="race-board mode-question" id="race-board">
           <div class="race-track-card" aria-label="Race progress">
@@ -103,7 +104,7 @@
               <div class="answer-feedback" id="answer-feedback" aria-live="polite"></div>
             </div>
             <div class="action-panel hidden" id="action-panel">
-              <div class="action-panel-heading"><div><span class="question-instruction">ANSWER EARNED ENERGY</span><h3>Choose your action</h3></div><span class="energy-total">⚡ <b id="active-energy">0</b></span></div>
+              <div class="action-panel-heading"><div><span class="question-instruction">ANSWER EARNED ENERGY</span><h3>Choose your action</h3></div><span class="energy-total">⚡ <b id="active-energy">0</b></span><span class="comic-energy-scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
               <div class="action-grid" id="action-grid" role="group" aria-label="Choose a race action"></div>
               <div class="action-feedback" id="action-feedback" aria-live="polite"></div>
             </div>

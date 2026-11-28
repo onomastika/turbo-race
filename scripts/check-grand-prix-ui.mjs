@@ -24,7 +24,7 @@ const capture = async (page, name) => {
   await page.screenshot({path:process.env.UI_SCREENSHOTS+'/'+name+'.png',animations:'disabled'});
 };
 const properties = ['width','height','animationName','animationDuration','animationDelay','transformOrigin','objectFit','filter'];
-async function start(page, vp) {
+async function start(page, vp, teams=4, length=12) {
   await page.addInitScript(() => {
     Math.random = () => 0.25;
     // Preserve the requested emulated viewport. Native fullscreen may switch
@@ -34,9 +34,9 @@ async function start(page, vp) {
     });
   });
   await page.goto(base, {waitUntil:'load'});
-  await page.locator('[data-players="4"]').click();
-  for (let i=1;i<=4;i++) await page.locator('#team-'+i).fill('LongTeamName000'+i);
-  await page.locator('[data-length="12"]').click();
+  await page.locator('[data-players="'+teams+'"]').click();
+  for (let i=1;i<=teams;i++) await page.locator('#team-'+i).fill('LongTeamName000'+i);
+  await page.locator('[data-length="'+length+'"]').click();
   await page.locator('#start-button').click();
   if (vp.projector) {
     await page.locator('#projector-button').click();
@@ -103,7 +103,21 @@ try {
     await page.locator('[data-players="4"]').click();
     assert.equal(await page.locator('#team-fields input').count(),4);
     await bounds(page,'#team-fields input','setup input');
-    await bounds(page,'#start-button','start');
+    try {
+      await bounds(page,'#start-button','start');
+    } catch (error) {
+      const geometry=await page.locator('#start-button').evaluate(el=>{
+        const chain=[];
+        for(let node=el;node;node=node.parentElement){
+          const box=node.getBoundingClientRect(), css=getComputedStyle(node);
+          chain.push({tag:node.tagName,id:node.id,cls:node.className,x:box.x,width:box.width,scrollLeft:node.scrollLeft,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,overflowX:css.overflowX,display:css.display,transform:css.transform});
+        }
+        return {innerWidth,scrollX,visualViewport:window.visualViewport&&{offsetLeft:visualViewport.offsetLeft,width:visualViewport.width},chain,activeElement:document.activeElement?.outerHTML?.slice(0,300)};
+      });
+      console.error('Setup geometry '+engine+' '+vp.width+'x'+vp.height+' '+JSON.stringify(geometry));
+      await capture(page,'FAIL-setup-'+vp.width+'x'+vp.height);
+      throw error;
+    }
     await noOverflow(page);
     if(vp.width===1920) await capture(page,'01-setup');
     await start(page,vp);
@@ -111,13 +125,15 @@ try {
     await page.locator('.answer-button').first().waitFor();
     await bounds(page,'.answer-button','answer',vp.projector);
     await bounds(page,'#question-prompt','question',vp.projector);
+    assert.equal(await page.locator('.race-track-card').isVisible(),false);
+    assert.equal(await page.locator('#action-panel').isVisible(),false);
     if(vp.width===1920) await capture(page,'02-question');
     await answer(page,true);
     assert.equal(await page.locator('.track-lane').count(),4);
     assert.equal(await page.locator('.action-button').count(),5);
     const iconUrls=await page.locator('.action-icon').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]));
     assert.equal(new Set(iconUrls).size,5,'Custom icons must be distinct');
-    assert(iconUrls.every(url=>url?.includes('/assets/ui-night/')),'Missing custom action icon');
+    assert(iconUrls.every(url=>url?.includes('/assets/ui-comic/')),'Missing Comic Sports action icon');
     for(const url of iconUrls) {
       const response=await page.request.get(url);
       assert(response.ok() && (await response.text()).includes('<svg'),'Invalid SVG icon: '+url);
@@ -127,9 +143,21 @@ try {
     await page.locator('#theme-race').click();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await bounds(page,'.action-button','dark action',vp.projector);
+    const nightUrls=await page.locator('.action-icon').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage));
+    assert.equal(new Set(nightUrls).size,5,'Night icon set must remain distinct');
+    assert(nightUrls.every(url=>url.includes('/assets/ui-night/')),'Night icon set changed');
+    if(vp.width===1920) await capture(page,'05-night-arena');
     await page.locator('#theme-race').click();
     assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
     await bounds(page,'.action-button','action',vp.projector);
+    assert.equal(await page.locator('#question-card').isVisible(),false);
+    assert.equal(await page.locator('.comic-active-team').count(),1);
+    const energy=Number(await page.locator('#active-energy').textContent());
+    assert.equal(await page.locator('.comic-energy-scale [data-filled="true"]').count(),energy);
+    await settleFit(page);
+    const ratios=await page.evaluate(()=>['.race-header','.race-track-card','#action-panel'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().height/innerHeight*1000)/10));
+    console.log('Comic Sports '+engine+' '+vp.width+'x'+vp.height+' header/arena/dock: '+ratios.join('/')+'%');
+    if(vp.width>=1280 && vp.height>=720) for(let i=0;i<3;i++) assert(Math.abs(ratios[i]-[15,70,15][i])<=3,'Comic layout ratio: '+ratios.join('/'));
     await noOverflow(page);
     await page.waitForFunction(()=>[...document.querySelectorAll('.race-monster')].every(e=>e.complete&&e.naturalWidth>0),null,{timeout:15000});
     assert(await page.locator('.race-monster').evaluateAll(es=>es.every(e=>e.complete&&e.naturalWidth>0)), 'Racer asset failed');
@@ -140,8 +168,13 @@ try {
       assert(scale>0 && scale<=1,'Invalid stage fit: '+scale);
     }
     if(vp.width<=1920) await capture(page,'03-arena-'+vp.width+'x'+vp.height);
+    if(!vp.projector) {
+      await page.locator('#action-grid').scrollIntoViewIfNeeded();
+      await capture(page,'06-mobile-dock-'+vp.width+'x'+vp.height);
+    }
     const original=await context.newPage();
     await original.route('**/ui-grand-prix.css*', route=>route.abort());
+    await original.route('**/comic-daylight.css*', route=>route.abort());
     await start(original,vp);
     await answer(original,true);
     assert.deepEqual(await animations(page),await animations(original),'Racer computed styles changed');
@@ -174,6 +207,105 @@ try {
     assert.deepEqual(errors,[]);
     await context.close();
     console.log('PASS '+engine+' '+vp.width+'x'+vp.height+' / '+(vp.projector?'projector':'mobile'));
+  }
+  // Check the same real game loop with two and three teams as well as the four-team matrix.
+  for(const vp of [{width:1920,height:1080,projector:true},{width:1280,height:720,projector:true},{width:800,height:600,projector:true},{width:390,height:844,projector:false}]) {
+    for(const teams of [2,3]) {
+      const ctx=await browser.newContext({viewport:{width:vp.width,height:vp.height}});
+      const page=await ctx.newPage();
+      await start(page,vp,teams);
+      await answer(page,true);
+      assert.equal(await page.locator('.track-lane').count(),teams);
+      assert.equal(await page.locator('.action-button').count(),5);
+      await bounds(page,'.track-lane','team-count lane',vp.projector);
+      await bounds(page,'.action-button','team-count action',vp.projector);
+      await noOverflow(page);
+      await settleFit(page);
+      const ratios=await page.evaluate(()=>['.race-header','.race-track-card','#action-panel'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().height/innerHeight*1000)/10));
+      console.log('Comic Sports '+engine+' '+teams+' teams '+vp.width+'x'+vp.height+' header/arena/dock: '+ratios.join('/')+'%');
+      if(vp.width>=1280&&vp.height>=720) for(let i=0;i<3;i++) assert(Math.abs(ratios[i]-[15,70,15][i])<=3,'Team-count ratio: '+ratios.join('/'));
+      if(vp.width===1920 || vp.width===800) await capture(page,'07-arena-'+teams+'teams-'+vp.width+'x'+vp.height);
+      await ctx.close();
+    }
+  }
+  // End-to-end ability acceptance: drive real questions and buttons, never inject race state.
+  {
+    const ctx=await browser.newContext({viewport:{width:1920,height:1080}});
+    const page=await ctx.newPage();
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await start(page,{projector:true},2,24);
+    await page.clock.install();
+    const state=()=>page.locator('.track-lane').evaluateAll(es=>es.map(e=>({
+      position:Number(e.querySelector('.position-readout strong').textContent),
+      energy:Number(e.querySelector('.energy-readout b').textContent),
+      shield:!e.querySelector('.shield-badge').classList.contains('hidden')
+    })));
+    const choose=async(correct=true,shot=null)=>{
+      assert.equal(await page.locator('.answer-button.correct,.answer-button.incorrect').count(),0);
+      const prompt=await page.locator('#question-prompt').textContent();
+      const question=PACKS.flyers.find(q=>q.prompt===prompt);
+      assert(question,'Unknown question '+prompt);
+      // The game deliberately shuffles answer order. Select by canonical answer text.
+      const expectedText=question.answers[correct?question.correct:(question.correct+1)%question.answers.length];
+      const button=page.locator('.answer-button').filter({has:page.getByText(expectedText,{exact:true})});
+      assert.equal(await button.count(),1,'Answer not uniquely identified: '+expectedText);
+      await button.click();
+      assert.equal(await page.locator('.answer-button.correct').count(),1);
+      assert.equal(await page.locator('.answer-button.incorrect').count(),correct?0:1);
+      assert.equal(await page.locator('.answer-button:disabled').count(),4);
+      if(shot) await capture(page,shot);
+      await page.clock.runFor(550);
+      await page.locator('#action-panel').waitFor({state:'visible'});
+      const energy=Number(await page.locator('#active-energy').textContent());
+      assert.equal(await page.locator('.comic-energy-scale [data-filled="true"]').count(),energy);
+      return energy;
+    };
+    const move=async(name,expected,shot=null,random=.25)=>{
+      await page.evaluate(n=>{Math.random=()=>n},random);
+      await page.getByRole('button',{name:new RegExp('^'+name+', costs','i')}).click();
+      assert.equal(await page.locator('.action-button:disabled').count(),5);
+      assert.deepEqual(await state(),expected.map(([position,energy,shield])=>({position,energy,shield:!!shield})),name+' state mismatch');
+      if(shot) await capture(page,shot);
+      await page.clock.runFor(1500);
+      await page.locator('#question-card').waitFor({state:'visible'});
+    };
+    assert.equal(await choose(true,'08-correct-answer'),2);
+    assert(await page.getByRole('button',{name:/^Nitro, costs/}).isDisabled());
+    await move('Accelerate',[[2,1,0],[0,0,0]],'09-accelerate');
+    assert.equal(await choose(false,'10-wrong-answer'),1);
+    assert(await page.getByRole('button',{name:/^Redline, costs/}).isDisabled());
+    await move('Shield',[[2,1,0],[0,0,1]],'11-shield');
+    assert.equal(await choose(),3);
+    await move('Oil slick',[[2,1,0],[0,0,0]],'12-oil-blocked');
+    assert.equal(await choose(),2);
+    await move('Accelerate',[[2,1,0],[2,1,0]]);
+    assert.equal(await choose(),4); // A: third consecutive correct answer grants three.
+    await move('Oil slick',[[2,2,0],[0,1,0]],'13-oil-hit');
+    assert.equal(await choose(),3);
+    await move('Redline',[[2,2,0],[7,1,0]],'14-redline-jackpot',.25);
+    assert.equal(await choose(),4);
+    await move('Redline',[[0,2,0],[7,1,0]],'15-redline-spinout',.75);
+    assert.equal(await choose(),4); // B: third consecutive correct.
+    await move('Nitro',[[0,2,0],[12,1,0]],'16-nitro');
+    assert.equal(await choose(),4);
+    await move('Shield',[[0,3,1],[12,1,0]]);
+    assert.equal(await choose(),3);
+    await move('Accelerate',[[0,3,1],[14,2,0]]);
+    assert.equal(await choose(),6);
+    assert(await page.getByRole('button',{name:/^Shield, costs/}).isDisabled());
+    await capture(page,'17-energy-cap-shield-locked');
+    const before=await state();
+    await page.locator('#theme-race').click();
+    assert.deepEqual(await state(),before);
+    await page.locator('#theme-race').click();
+    assert.deepEqual(await state(),before);
+    await move('Accelerate',[[2,5,1],[14,2,0]]);
+    await page.locator('#quit-button').click();
+    assert(await page.locator('#setup-screen').isVisible());
+    assert.deepEqual(errors,[]);
+    await ctx.close();
+    console.log('PASS '+engine+' all abilities, both Redline outcomes, blocked and unblocked oil, wrong/correct answer, streak, cap, locked shield, theme state and back');
   }
   const nativeContext=await browser.newContext({viewport:{width:1280,height:720}});
   const nativePage=await nativeContext.newPage();
