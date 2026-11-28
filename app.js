@@ -60,7 +60,7 @@ function updateTrack() {
   const activeTeam = actionTurnFinished ? (race.currentQuestion + 1) % 2 : race.currentQuestion % 2;
   $('#streak-value').textContent = race.streaks[activeTeam];
   $('#active-energy').textContent = race.energy[activeTeam];
-  $('#race-stage-turn-name').textContent = `${race.names[activeTeam].toLocaleUpperCase()}'S MOVE`;
+  $('#race-stage-turn-name').textContent = `${race.names[activeTeam].toLocaleUpperCase()} · CHOOSE A MOVE`;
   $('.race-stage-turn .turn-dot').style.background = activeTeam === 0 ? 'var(--blue)' : 'var(--coral)';
 }
 
