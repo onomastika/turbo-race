@@ -97,7 +97,7 @@ export const ACTIONS = [
   { id: 'accelerate', name: 'Accelerate', icon: '🏎️', cost: 1, detail: 'Move ahead 2 spaces.' },
   { id: 'nitro', name: 'Nitro', icon: '⚡', cost: 3, detail: 'Blast ahead 5 spaces.' },
   { id: 'redline', name: 'Redline', icon: '🎲', cost: 2, detail: '50/50: +7 spaces or −3.', risky: true },
-  { id: 'oil', name: 'Oil slick', icon: '🛢️', cost: 2, detail: 'Send the other car back 2.' },
+  { id: 'oil', name: 'Oil slick', icon: '🛢️', cost: 2, detail: 'Send a rival car back 2.' },
   { id: 'shield', name: 'Shield', icon: '🛡️', cost: 1, detail: 'Block the next oil slick.' },
 ];
 

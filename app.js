@@ -270,7 +270,7 @@ function finishRace() {
   $('#podium').replaceChildren(...ranked.map((team, rank) => {
     const article = document.createElement('div'); article.className = 'podium-card';
     const car = document.createElement('img'); car.className = 'podium-car'; car.src = teamColors[team.index].car; car.alt = '';
-    car.style.filter = team.index > 1 ? 'hue-rotate(90deg)' : '';
+    car.style.filter = team.index > 1 ? 'hue-rotate(260deg)' : '';
     const info = document.createElement('div'); info.className = 'podium-info';
     const title = document.createElement('strong'); title.textContent = team.name;
     const distance = document.createElement('small'); distance.textContent = `${team.position} spaces · ${team.energy} energy left`;
