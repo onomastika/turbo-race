@@ -65,8 +65,8 @@ export class AnimationClock {
 }
 
 export class RacerAnimator {
-  constructor(element,racer,base,clock){
-    this.element=element;this.racer=racer;this.base=base;this.clock=clock;
+  constructor(element,racer,base,clock,{idlePhaseMs=0}={}){
+    this.element=element;this.racer=racer;this.base=base;this.clock=clock;this.idlePhaseMs=idlePhaseMs;
     this.canvas=document.createElement("canvas");this.canvas.width=racer.frameWidth;this.canvas.height=racer.frameHeight;
     this.canvas.style.cssText="width:100%;height:100%;object-fit:contain;display:none";
     this.canvas.setAttribute("aria-hidden","true");this.ctx=this.canvas.getContext("2d");
@@ -90,7 +90,7 @@ export class RacerAnimator {
     if(this.name===name&&!restart)return;
     if(["victory","defeat"].includes(this.name)&&!["victory","defeat"].includes(name))return;
     const token=++this.token;this.name=name;this.clip=this.racer.clips[name];this.durationMs=durationMs;
-    this.start=performance.now();this.image=null;this.showPoster();
+    this.start=performance.now()-(name==='idle'?this.idlePhaseMs:0);this.image=null;this.showPoster();
     if(this.clip?.available!==true||!this.ctx){this.clock.wake();return}
     const image=new Image();
     image.onload=()=>{if(this.destroyed||token!==this.token)return;
