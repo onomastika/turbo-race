@@ -103,7 +103,21 @@ try {
     await page.locator('[data-players="4"]').click();
     assert.equal(await page.locator('#team-fields input').count(),4);
     await bounds(page,'#team-fields input','setup input');
-    await bounds(page,'#start-button','start');
+    try {
+      await bounds(page,'#start-button','start');
+    } catch (error) {
+      const geometry=await page.locator('#start-button').evaluate(el=>{
+        const chain=[];
+        for(let node=el;node;node=node.parentElement){
+          const box=node.getBoundingClientRect(), css=getComputedStyle(node);
+          chain.push({tag:node.tagName,id:node.id,cls:node.className,x:box.x,width:box.width,scrollLeft:node.scrollLeft,scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,overflowX:css.overflowX,display:css.display,transform:css.transform});
+        }
+        return {innerWidth,scrollX,visualViewport:window.visualViewport&&{offsetLeft:visualViewport.offsetLeft,width:visualViewport.width},chain,activeElement:document.activeElement?.outerHTML?.slice(0,300)};
+      });
+      console.error('Setup geometry '+engine+' '+vp.width+'x'+vp.height+' '+JSON.stringify(geometry));
+      await capture(page,'FAIL-setup-'+vp.width+'x'+vp.height);
+      throw error;
+    }
     await noOverflow(page);
     if(vp.width===1920) await capture(page,'01-setup');
     await start(page,vp);
