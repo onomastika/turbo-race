@@ -246,7 +246,11 @@ try {
       const prompt=await page.locator('#question-prompt').textContent();
       const question=PACKS.flyers.find(q=>q.prompt===prompt);
       assert(question,'Unknown question '+prompt);
-      await page.locator('.answer-button').nth(correct?question.correct:(question.correct+1)%question.answers.length).click();
+      // The game deliberately shuffles answer order. Select by canonical answer text.
+      const expectedText=question.answers[correct?question.correct:(question.correct+1)%question.answers.length];
+      const button=page.locator('.answer-button').filter({has:page.getByText(expectedText,{exact:true})});
+      assert.equal(await button.count(),1,'Answer not uniquely identified: '+expectedText);
+      await button.click();
       assert.equal(await page.locator('.answer-button.correct').count(),1);
       assert.equal(await page.locator('.answer-button.incorrect').count(),correct?0:1);
       assert.equal(await page.locator('.answer-button:disabled').count(),4);
