@@ -241,3 +241,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid #ae5700; outline-offs
   .race-board.mode-actions .action-icon { font-size: 26px; }
   .race-board.mode-actions .action-heading strong { font-size: clamp(14px,1.3vw,19px); }
 }
+
+/* Keep decorative scenery inside the page, including narrow projector viewports. */
+.track-art { left: 0; right: 0; }
+@media (min-width: 901px) and (max-height: 800px) {
+  .race-board.mode-actions #track-lanes[data-teams="4"] .track-lane { min-height: 84px; }
+  .race-board.mode-actions #action-panel { padding-block: 8px 10px; }
+  .race-board.mode-actions .action-button { min-height: 96px; }
+  .race-board.mode-actions .action-feedback { min-height: 1.35em; }
+}
