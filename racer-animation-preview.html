@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Racer animation review — incomplete</title><style>body{font:16px system-ui;background:#15202d;color:#fff;margin:24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}article{background:#243448;padding:12px;border-radius:12px}figure{margin:0;width:100%;aspect-ratio:1}button{margin:4px;padding:8px}small{display:block;color:#ffd27b}</style><h1>Racer animation review</h1><p>Incomplete art is not playable. Poster assets must be imported before review.</p><main></main><script type="module">
+import {AnimationClock,RacerAnimator} from './racer-animation.js';
+const url=new URL('./assets/racers/manifest.json',location.href);
+const manifest=await fetch(url).then(r=>{if(!r.ok)throw Error('manifest unavailable');return r.json()});
+const clock=new AnimationClock();
+for(const [id,racer] of Object.entries(manifest.racers)){
+ const article=document.createElement('article'), title=document.createElement('h2'), figure=document.createElement('figure'), status=document.createElement('small');
+ title.textContent=id; status.textContent='Poster / art pending'; article.append(title,figure,status);
+ document.querySelector('main').append(article);
+ const player=new RacerAnimator(figure,racer,url,clock);
+ for(const [name,c] of Object.entries(racer.clips)){const b=document.createElement('button');b.textContent=name;b.disabled=!c.available;b.onclick=()=>{player.reset();player.play(name,{restart:true});status.textContent=name};article.append(b)}
+}
+window.addEventListener('pagehide',()=>clock.destroy(),{once:true});
+</script>
