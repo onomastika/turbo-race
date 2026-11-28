@@ -60,7 +60,7 @@ function mountRacer(element, index, label, players, className) {
   wrapper.className = className + ' racer-art';
   wrapper.setAttribute('role', 'img');
   wrapper.setAttribute('aria-label', label);
-  const player = new RacerAnimator(wrapper, activeArt.racers[index], activeArt.url, animationClock);
+  const player = new RacerAnimator(wrapper, activeArt.racers[index], activeArt.url, animationClock, { idlePhaseMs: index * 173 });
   players[index] = player;
   return wrapper;
 }
@@ -262,7 +262,7 @@ function renderActions() {
     const name = document.createElement('strong'); name.textContent = action.name;
     const cost = document.createElement('span'); cost.className = 'action-cost'; cost.textContent = `⚡ ${action.cost}`;
     heading.append(icon, name, cost);
-    const detail = document.createElement('span'); detail.className = 'action-detail'; detail.textContent = action.detail;
+    const detail = document.createElement('span'); detail.className = 'action-detail'; detail.textContent = activeArt ? action.detail.replace('Pokémon', 'racer') : action.detail;
     button.append(heading, detail);
     if (action.risky) {
       const risky = document.createElement('span'); risky.className = 'risk-label'; risky.textContent = 'HIGH RISK';
@@ -303,14 +303,13 @@ function animateAction(result, before) {
       if (!player) continue;
       player.play(plan.clip, { durationMs: plan.durationMs || null, restart: true });
       const road = laneRoads[plan.team];
-      if (plan.delta !== 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (plan.delta > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         road.classList.add('race-running');
         schedule(() => road.classList.remove('race-running'), plan.durationMs);
       }
       if (plan.effect === 'shield') {
-        const badge = shields[plan.team];
-        badge.classList.add('racer-shield-confirmed');
-        schedule(() => badge.classList.remove('racer-shield-confirmed'), 600);
+        road.classList.add('racer-shield-confirmed');
+        schedule(() => road.classList.remove('racer-shield-confirmed'), 600);
       }
     }
     return;
