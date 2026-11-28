@@ -1,0 +1,84 @@
+{
+  "status": "PILOT_REFINED_VISUAL_GATE_NOT_PASSED",
+  "source_blob": "adb3efc0f3fc1820db7c2502357b9b272b650e90",
+  "baseline_exporter_blob": "c75c37448a55eb7bf46a16c75ef223adaa7c280a",
+  "master_sha256": "fe556f31cd3d5deba87b6acf18f340771f38c8efd015e0e1675cd8f24812d9af",
+  "technical_ok": true,
+  "unique_frames": 14,
+  "clips": {
+    "idle": {
+      "frames": 6,
+      "fps": 6,
+      "bytes": 349816,
+      "sha256": "f0e1d92bb79993b99db06f6436bc401df90f334a03f376e4c79df854c0d459fb",
+      "bottom_bounds": [
+        336,
+        336,
+        336,
+        336,
+        336,
+        336
+      ]
+    },
+    "run": {
+      "frames": 8,
+      "fps": 12,
+      "bytes": 651296,
+      "sha256": "5e15082459c7a8d93836003fe2da863cf8cad696caa77035048a15bf087523f1",
+      "bottom_bounds": [
+        337,
+        338,
+        335,
+        330,
+        309,
+        329,
+        337,
+        339
+      ]
+    }
+  },
+  "browser": {
+    "method": "Real local Chromium, actual atlases embedded in standalone QA document in memory, not game or network acceptance",
+    "viewports": [
+      [
+        1920,
+        1080
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "speeds": [
+      0.5,
+      1,
+      1.5
+    ],
+    "all_frames_seen": true,
+    "scenarios_passed": 12,
+    "page_errors": 0
+  },
+  "repeat_export_identical": true,
+  "visual_review": {
+    "identity": "preserved recognizable original source art",
+    "stance": "improved but crouched",
+    "remaining_defects": [
+      "awkward near/far limb overlap",
+      "hard proximal texture transitions",
+      "natural planted contact and seam-free run not certified"
+    ],
+    "decision": "not accepted; remaining five Electric clips not produced per owner condition"
+  },
+  "runtime_changed": false,
+  "binaries_committed": false,
+  "merge": false,
+  "deployment": false
+}
