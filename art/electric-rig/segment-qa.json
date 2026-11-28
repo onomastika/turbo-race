@@ -1,0 +1,82 @@
+{
+  "status": "PILOT_SEGMENTED_VISUAL_GATE_FAILED",
+  "source_blob": "e92f598437b0a2978d5114739f236e768b0af9f0",
+  "master_sha256": "fe556f31cd3d5deba87b6acf18f340771f38c8efd015e0e1675cd8f24812d9af",
+  "anatomical_textures": 12,
+  "joint_caps": 8,
+  "technical_ok": true,
+  "unique_frames": 14,
+  "clips": {
+    "idle": {
+      "frames": 6,
+      "fps": 6,
+      "bytes": 351040,
+      "sha256": "80e2f73dc0d1115f0d3005acee2cf0a9ff07bf52bb2e2e91b380cc5eb4d26e6b",
+      "bottom_bounds": [
+        336,
+        336,
+        336,
+        336,
+        336,
+        336
+      ]
+    },
+    "run": {
+      "frames": 8,
+      "fps": 12,
+      "bytes": 653978,
+      "sha256": "e42b71ddf2c5418beb1d33297b6acb32f03686ae841347d2fbc9c8b77293df5c",
+      "bottom_bounds": [
+        337,
+        338,
+        335,
+        330,
+        309,
+        329,
+        337,
+        339
+      ]
+    }
+  },
+  "browser": {
+    "method": "Real standalone Chromium using actual local atlas bytes in memory; not game integration",
+    "viewports": [
+      [
+        1920,
+        1080
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "speeds": [
+      0.5,
+      1,
+      1.5
+    ],
+    "scenarios_passed": 12,
+    "page_errors": 0
+  },
+  "visual_gate": {
+    "decision": "fail",
+    "defects": [
+      "Idle reads as a crouch/sit rather than neutral four-foot stance",
+      "Far hind foot partially obscured; unnatural joint overlap in gathered run",
+      "Foot-ground contact not artistically certified"
+    ],
+    "next_condition": "Artist-approved neutral model sheet, matching existing master, with fully reconstructed hidden limb surfaces and clean contact poses. No further clips until pilot passes."
+  },
+  "binaries_committed": false,
+  "runtime_changed": false,
+  "merge": false,
+  "deployment": false
+}
