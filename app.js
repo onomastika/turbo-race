@@ -3,19 +3,69 @@ import { PACKS, createRace, answerQuestion, availableActions, takeAction } from 
 const $ = (selector) => document.querySelector(selector);
 const screens = { setup: $('#setup-screen'), race: $('#race-screen'), result: $('#result-screen') };
 const topicSelect = $('#topic-select');
-const teamInputs = [$('#team-one'), $('#team-two')];
-const laneNames = [$('#lane-name-one'), $('#lane-name-two')];
-const positions = [$('#distance-one'), $('#distance-two')];
-const goals = [$('#goal-one'), $('#goal-two')];
-const energies = [$('#energy-one'), $('#energy-two')];
-const shields = [$('#shield-one'), $('#shield-two')];
-const progress = [$('#progress-one'), $('#progress-two')];
-const cars = [$('#car-one'), $('#car-two')];
+const teamColors = [
+  { name: 'Blue Rockets', label: '🔵', color: '#3985ec', car: 'assets/car-blue.svg' },
+  { name: 'Orange Comets', label: '🟠', color: '#f36f58', car: 'assets/car-coral.svg' },
+  { name: 'Green Lightning', label: '🟢', color: '#35a879', car: 'assets/car-blue.svg' },
+  { name: 'Purple Meteors', label: '🟣', color: '#8a65d6', car: 'assets/car-coral.svg' },
+];
+const teamNameDrafts = teamColors.map((team) => team.name);
+let teamCount = 2;
+let teamInputs = [];
+let laneNames = [];
+let positions = [];
+let goals = [];
+let energies = [];
+let shields = [];
+let progress = [];
+let cars = [];
 let selectedLength = 18;
 let race = null;
 let soundEnabled = true;
 let audioContext;
-const laneRoads = [$('.lane-one .lane-road'), $('.lane-two .lane-road')];
+let laneRoads = [];
+
+function renderTeamFields() {
+  const fields = $('#team-fields');
+  fields.replaceChildren();
+  teamInputs = teamColors.slice(0, teamCount).map((team, index) => {
+    const wrapper = document.createElement('div');
+    const label = document.createElement('label'); label.className = 'field-label'; label.htmlFor = `team-${index + 1}`; label.textContent = `TEAM ${index + 1}`;
+    const inputWrap = document.createElement('div'); inputWrap.className = `team-input team-color-${index + 1}`;
+    const emoji = document.createElement('span'); emoji.className = 'team-emoji'; emoji.textContent = team.label;
+    const input = document.createElement('input'); input.id = `team-${index + 1}`; input.maxLength = 16; input.value = teamNameDrafts[index]; input.autocomplete = 'off'; input.setAttribute('aria-label', `Team ${index + 1} name`);
+    input.addEventListener('input', () => { teamNameDrafts[index] = input.value; });
+    inputWrap.append(emoji, input); wrapper.append(label, inputWrap); fields.append(wrapper);
+    return input;
+  });
+  fields.dataset.teams = String(teamCount);
+}
+
+function makeTrackLane(team, index) {
+  const lane = document.createElement('div');
+  lane.className = `track-lane team-lane team-color-${index + 1}`;
+  lane.style.setProperty('--team-color', teamColors[index].color);
+  lane.innerHTML = `<div class="lane-label"><span class="lane-dot"></span><span class="lane-name"></span><span class="shield-badge hidden" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill"></div><img class="race-car" alt="Team car" /></div><div class="lane-score"><div class="position-readout"><strong>0</strong><small>/ <span>${race.length}</span></small></div><span class="energy-readout" title="Action energy">⚡ <b>0</b></span></div>`;
+  lane.querySelector('.lane-name').textContent = team;
+  const car = lane.querySelector('.race-car'); car.src = teamColors[index].car; car.alt = `${team} car`;
+  $('#track-lanes').append(lane);
+}
+
+function renderTrackLanes() {
+  const container = $('#track-lanes'); container.replaceChildren();
+  race.names.forEach(makeTrackLane);
+  laneNames = [...container.querySelectorAll('.lane-name')];
+  positions = [...container.querySelectorAll('.position-readout strong')];
+  goals = [...container.querySelectorAll('.position-readout small span')];
+  energies = [...container.querySelectorAll('.energy-readout b')];
+  shields = [...container.querySelectorAll('.shield-badge')];
+  progress = [...container.querySelectorAll('.progress-fill')];
+  cars = [...container.querySelectorAll('.race-car')];
+  laneRoads = [...container.querySelectorAll('.lane-road')];
+  container.dataset.teams = String(race.names.length);
+}
+
+renderTeamFields();
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, screen]) => screen.classList.toggle('hidden', key !== name));
@@ -52,16 +102,17 @@ function updateTrack() {
     shields[team].classList.toggle('hidden', race.shields[team] === 0);
     const percent = Math.min(100, race.positions[team] / race.length * 100);
     progress[team].style.width = `${percent}%`;
+    progress[team].style.backgroundColor = teamColors[team].color;
     cars[team].style.left = `min(calc(${percent}% - 1px), calc(100% - var(--car-width)))`;
   });
-  const round = Math.floor(race.currentQuestion / 2) + 1;
+  const round = Math.floor(race.currentQuestion / race.names.length) + 1;
   $('#round-label').textContent = `ROUND ${Math.min(round, race.rounds)} OF ${race.rounds}`;
   const actionTurnFinished = $('#race-board').classList.contains('mode-actions') && !race.pendingAnswer;
-  const activeTeam = actionTurnFinished ? (race.currentQuestion + 1) % 2 : race.currentQuestion % 2;
+  const activeTeam = race.pendingAnswer?.team ?? (actionTurnFinished ? (race.currentQuestion - 1 + race.names.length) % race.names.length : race.currentQuestion % race.names.length);
   $('#streak-value').textContent = race.streaks[activeTeam];
   $('#active-energy').textContent = race.energy[activeTeam];
   $('#race-stage-turn-name').textContent = `${race.names[activeTeam].toLocaleUpperCase()} · CHOOSE A MOVE`;
-  $('.race-stage-turn .turn-dot').style.background = activeTeam === 0 ? 'var(--blue)' : 'var(--coral)';
+  $('.race-stage-turn .turn-dot').style.background = teamColors[activeTeam].color;
 }
 
 function renderQuestion() {
@@ -70,10 +121,10 @@ function renderQuestion() {
   $('#race-board').classList.add('mode-question');
   $('#race-board').classList.remove('mode-actions');
   $('#race-stage-turn').classList.add('hidden');
-  const team = race.currentQuestion % 2;
+  const team = race.currentQuestion % race.names.length;
   $('#turn-name').textContent = `${race.names[team].toLocaleUpperCase()}' TURN`;
-  $('.turn-dot').style.background = team === 0 ? 'var(--blue)' : 'var(--coral)';
-  $('#question-count').textContent = `QUESTION ${race.currentQuestion + 1}`;
+  $('.turn-indicator .turn-dot').style.background = teamColors[team].color;
+  $('#question-count').textContent = `QUESTION ${race.currentQuestion + 1} / ${race.questions.length}`;
   $('#question-prompt').textContent = question.prompt;
   $('#question-instruction').textContent = question.mode === 'fill-the-gap' ? 'Choose the missing word to complete the question' : 'Choose the correct answer';
   $('#answer-feedback').textContent = '';
@@ -143,16 +194,21 @@ function renderActions() {
       button.append(risky);
     }
     if (action.id === 'oil') {
-      const target = document.createElement('span'); target.className = 'action-target'; target.textContent = `Target: ${race.names[1 - (race.currentQuestion % 2)]}`;
+      const target = document.createElement('span'); target.className = 'action-target'; target.textContent = `Target: ${race.names[oilTargetFor(race.pendingAnswer.team)]}`;
       button.append(target);
     }
-    if (action.id === 'shield' && race.shields[race.currentQuestion % 2] > 0) {
+    if (action.id === 'shield' && race.shields[race.pendingAnswer.team] > 0) {
       const ready = document.createElement('span'); ready.className = 'action-target'; ready.textContent = 'Already protected';
       button.append(ready);
     }
     button.addEventListener('click', () => chooseAction(action.id));
     grid.append(button);
   });
+}
+
+function oilTargetFor(team) {
+  return race.names.map((_, index) => index).filter((index) => index !== team)
+    .reduce((leader, index) => race.positions[index] > race.positions[leader] ? index : leader);
 }
 
 function actionMessage(result) {
@@ -189,7 +245,7 @@ function animateAction(result) {
 }
 
 function chooseAction(actionId) {
-  const result = takeAction(race, actionId);
+  const result = takeAction(race, actionId, Math.random, oilTargetFor(race.pendingAnswer.team));
   animateAction(result);
   $('#action-feedback').textContent = actionMessage(result);
   $('#action-feedback').className = `action-feedback${actionId === 'redline' ? ' action-feedback-risk' : ''}`;
@@ -213,12 +269,13 @@ function finishRace() {
   $('#result-subtitle').textContent = tied ? `It's a tie at ${ranked[0].position} spaces!` : `${race.names[winner]} take the trophy!`;
   $('#podium').replaceChildren(...ranked.map((team, rank) => {
     const article = document.createElement('div'); article.className = 'podium-card';
-    const car = document.createElement('img'); car.className = 'podium-car'; car.src = team.index === 0 ? 'assets/car-blue.svg' : 'assets/car-coral.svg'; car.alt = '';
+    const car = document.createElement('img'); car.className = 'podium-car'; car.src = teamColors[team.index].car; car.alt = '';
+    car.style.filter = team.index > 1 ? 'hue-rotate(90deg)' : '';
     const info = document.createElement('div'); info.className = 'podium-info';
     const title = document.createElement('strong'); title.textContent = team.name;
     const distance = document.createElement('small'); distance.textContent = `${team.position} spaces · ${team.energy} energy left`;
     info.append(title, distance);
-    const medal = document.createElement('span'); medal.className = 'podium-medal'; medal.textContent = rank === 0 && !tied ? '🥇' : rank === 0 ? '🏁' : '🥈';
+    const medal = document.createElement('span'); medal.className = 'podium-medal'; medal.textContent = rank === 0 && !tied ? '🥇' : tied && rank === 0 ? '🏁' : ['🥈', '🥉', '🏅'][Math.min(rank - 1, 2)];
     article.append(car, info, medal); return article;
   }));
   showScreen('result');
@@ -229,6 +286,7 @@ function startRace() {
   const names = teamInputs.map((input, index) => input.value.trim() || `Team ${index + 1}`);
   try { race = createRace({ names, length: selectedLength, pack: PACKS[topicSelect.value] }); }
   catch (error) { $('#hero-title').setAttribute('aria-label', error.message); return; }
+  renderTrackLanes();
   showScreen('race'); renderQuestion(); playTone('start');
 }
 
@@ -238,6 +296,17 @@ $('.length-buttons').addEventListener('click', (event) => {
   selectedLength = Number(button.dataset.length);
   $('.length-button.selected')?.classList.remove('selected');
   button.classList.add('selected');
+});
+$('.player-count-buttons').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-players]');
+  if (!button) return;
+  teamCount = Number(button.dataset.players);
+  document.querySelectorAll('.player-count-button').forEach((option) => {
+    const selected = option === button;
+    option.classList.toggle('selected', selected);
+    option.setAttribute('aria-pressed', String(selected));
+  });
+  renderTeamFields();
 });
 $('#start-button').addEventListener('click', startRace);
 $('#quit-button').addEventListener('click', () => showScreen('setup'));

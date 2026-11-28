@@ -107,19 +107,19 @@ const ENERGY_CAP = 6;
 
 export function createRace({ names, length, pack, random = Math.random }) {
   const trackLength = Number(length);
-  if (!Array.isArray(names) || names.length !== 2 || names.some((name) => !String(name).trim())) throw new Error('Two team names are required.');
+  if (!Array.isArray(names) || names.length < 2 || names.length > 4 || names.some((name) => !String(name).trim())) throw new Error('Choose between two and four team names.');
   if (![12, 18, 24].includes(trackLength)) throw new Error('Choose a race length of 12, 18, or 24 spaces.');
   const rounds = Math.ceil(trackLength / 2);
-  const questions = shuffledQuestions(pack, rounds * 2, random);
+  const questions = shuffledQuestions(pack, rounds * names.length, random);
   return {
     names: names.map((name) => String(name).trim()),
     length: trackLength,
     rounds,
     questions,
-    positions: [0, 0],
-    energy: [0, 0],
-    shields: [0, 0],
-    streaks: [0, 0],
+    positions: names.map(() => 0),
+    energy: names.map(() => 0),
+    shields: names.map(() => 0),
+    streaks: names.map(() => 0),
     currentQuestion: 0,
     winner: null,
     answered: false,
@@ -131,7 +131,7 @@ export function answerQuestion(race, answerIndex) {
   if (!race || race.winner !== null || race.answered || race.currentQuestion >= race.questions.length) throw new Error('This question is not ready for an answer.');
   const question = race.questions[race.currentQuestion];
   if (!question || !Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= question.answers.length) throw new Error('Choose a valid answer.');
-  const team = race.currentQuestion % 2;
+  const team = race.currentQuestion % race.names.length;
   const correct = answerIndex === question.correct;
   let energyAward = correct ? 2 : 1;
   race.answered = true;
@@ -156,12 +156,15 @@ export function availableActions(race) {
   }));
 }
 
-export function takeAction(race, actionId, random = Math.random) {
+export function takeAction(race, actionId, random = Math.random, targetTeam = null) {
   if (!race?.answered || !race.pendingAnswer || race.winner !== null) throw new Error('Answer a question before choosing an action.');
   const action = ACTIONS.find((option) => option.id === actionId);
   if (!action) throw new Error('Choose a valid action.');
   const team = race.pendingAnswer.team;
-  const opponent = 1 - team;
+  const opponents = race.names.map((_, index) => index).filter((index) => index !== team);
+  const opponent = opponents.includes(targetTeam)
+    ? targetTeam
+    : opponents.reduce((leader, index) => race.positions[index] > race.positions[leader] ? index : leader, opponents[0]);
   if (race.energy[team] < action.cost) throw new Error('Not enough energy for this action.');
   if (action.id === 'shield' && race.shields[team] > 0) throw new Error('A shield is already ready.');
 
@@ -190,7 +193,9 @@ export function takeAction(race, actionId, random = Math.random) {
   } else {
     race.currentQuestion += 1;
     if (race.currentQuestion >= race.questions.length) {
-      race.winner = race.positions[0] === race.positions[1] ? -1 : race.positions[0] > race.positions[1] ? 0 : 1;
+      const highestPosition = Math.max(...race.positions);
+      const leaders = race.positions.map((position, index) => position === highestPosition ? index : -1).filter((index) => index >= 0);
+      race.winner = leaders.length > 1 ? -1 : leaders[0];
     }
   }
   race.answered = false;

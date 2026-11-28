@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=two-stage-screen-2" />
-    <script type="module" src="app.js?v=two-stage-screen-2"></script>
+    <link rel="stylesheet" href="styles.css?v=four-teams-1" />
+    <script type="module" src="app.js?v=four-teams-1"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -58,16 +58,8 @@
               </select>
               <span aria-hidden="true">⌄</span>
             </div>
-            <div class="team-fields">
-              <div>
-                <label class="field-label" for="team-one">TEAM 1</label>
-                <div class="team-input team-one-input"><span class="team-emoji">🔵</span><input id="team-one" maxlength="16" value="Blue Rockets" autocomplete="off" /></div>
-              </div>
-              <div>
-                <label class="field-label" for="team-two">TEAM 2</label>
-                <div class="team-input team-two-input"><span class="team-emoji">🟠</span><input id="team-two" maxlength="16" value="Orange Comets" autocomplete="off" /></div>
-              </div>
-            </div>
+            <div class="player-count-row"><span class="field-label">PLAYERS</span><div class="player-count-buttons" role="group" aria-label="Number of teams"><button type="button" class="player-count-button selected" data-players="2" aria-pressed="true">2 TEAMS</button><button type="button" class="player-count-button" data-players="3" aria-pressed="false">3 TEAMS</button><button type="button" class="player-count-button" data-players="4" aria-pressed="false">4 TEAMS</button></div></div>
+            <div class="team-fields" id="team-fields"></div>
             <div class="race-length-row"><span class="field-label">RACE LENGTH</span><div class="length-buttons" role="group" aria-label="Race length"><button type="button" class="length-button" data-length="12">SHORT</button><button type="button" class="length-button selected" data-length="18">JUST RIGHT</button><button type="button" class="length-button" data-length="24">GRAND PRIX</button></div></div>
             <button class="primary-button start-button" id="start-button" type="button"><span>START THE RACE</span><span class="button-arrow" aria-hidden="true">→</span></button>
             <p class="card-note">No sign-up. No setup. Just play! <span aria-hidden="true">⚡</span></p>
@@ -90,8 +82,7 @@
           <div class="race-board mode-question" id="race-board">
           <div class="race-track-card" aria-label="Race progress">
             <div class="finish-banner"><img src="assets/flag.svg" alt="Finish line" width="38" height="38" /><span>FINISH</span></div>
-            <div class="track-lane lane-one"><div class="lane-label"><span class="lane-dot blue-dot"></span><span id="lane-name-one">Blue Rockets</span><span class="shield-badge hidden" id="shield-one" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill blue-fill" id="progress-one"></div><img class="race-car" id="car-one" src="assets/car-blue.svg" alt="Blue team car" /></div><div class="lane-score"><div class="position-readout"><strong id="distance-one">0</strong><small>/ <span id="goal-one">18</span></small></div><span class="energy-readout" title="Action energy">⚡ <b id="energy-one">0</b></span></div></div>
-            <div class="track-lane lane-two"><div class="lane-label"><span class="lane-dot coral-dot"></span><span id="lane-name-two">Orange Comets</span><span class="shield-badge hidden" id="shield-two" title="Shield ready" aria-label="Shield ready">🛡️</span></div><div class="lane-road"><div class="progress-fill coral-fill" id="progress-two"></div><img class="race-car" id="car-two" src="assets/car-coral.svg" alt="Orange team car" /></div><div class="lane-score"><div class="position-readout"><strong id="distance-two">0</strong><small>/ <span id="goal-two">18</span></small></div><span class="energy-readout" title="Action energy">⚡ <b id="energy-two">0</b></span></div></div>
+            <div class="track-lanes" id="track-lanes" aria-live="polite"></div>
             <div class="track-meta"><span id="round-label">ROUND 1 OF 9</span><span class="track-tip"><span aria-hidden="true">⚡</span> Answer → earn energy → choose a move</span><span class="streak-inline">✦ Streak <b id="streak-value">0</b> <small>(3 correct = +1 energy)</small></span></div>
           </div>
             <div class="question-card" id="question-card">
