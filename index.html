@@ -7,14 +7,20 @@
     <meta name="description" content="A classroom English race with Pokémon. Answer questions, choose a move, and dash to the finish!" />
     <title>Turbo Race — Pokémon English race!</title>
     <link rel="icon" href="assets/flag.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=pokemon-racers-2" />
-    <link rel="stylesheet" href="ui-grand-prix.css?v=night-circuit-2" />
-    <script type="module" src="app.js?v=pokemon-racers-2"></script>
+    <link rel="stylesheet" href="ui-grand-prix.css?v=classroom-compat-3" />
+    <link rel="stylesheet" href="classroom-compat.css?v=3" />
+    <link rel="preload" as="image" href="assets/pokemon-pikachu.svg" />
+    <link rel="preload" as="image" href="assets/pokemon-charmander.svg" />
+    <link rel="preload" as="image" href="assets/pokemon-bulbasaur.svg" />
+    <link rel="preload" as="image" href="assets/pokemon-squirtle.svg" />
+    <script defer src="classroom-compat.js?v=3"></script>
+    <script type="module" src="app.js?v=classroom-compat-3"></script>
   </head>
   <body>
+    <noscript><p class="compat-message" role="alert">Turbo Race needs JavaScript. Enable JavaScript in your browser and reload.</p></noscript>
+    <p id="compat-message" class="compat-message hidden" role="alert">This browser cannot start Turbo Race. Please use an updated Chrome, Edge, Firefox or Safari.</p>
+    <script nomodule>document.getElementById("compat-message").className="compat-message";</script>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="#home" aria-label="Turbo Race home">
@@ -76,6 +82,7 @@
         </section>
 
         <section class="screen race-screen hidden" id="race-screen" aria-labelledby="race-title">
+          <div class="race-fit-frame" id="race-fit-frame">
           <div class="race-header">
             <div><div class="eyebrow"><span class="sparkle">✦</span> THE GRAND CLASSROOM PRIX</div><h1 id="race-title">Ready to race?</h1></div>
             <div class="race-tools"><span class="race-stage-turn hidden" id="race-stage-turn"><span class="turn-dot"></span><b id="race-stage-turn-name"></b></span><button class="text-button projector-button" id="projector-button" type="button">⛶ Projector mode</button><button class="text-button" id="quit-button" type="button">← Back to setup</button></div>
@@ -97,6 +104,7 @@
               <div class="action-grid" id="action-grid" role="group" aria-label="Choose a race action"></div>
               <div class="action-feedback" id="action-feedback" aria-live="polite"></div>
             </div>
+          </div>
           </div>
         </section>
 
